@@ -432,6 +432,52 @@
       .sync-badge { display: none; }
       .btn-icon { width: 30px; height: 30px; font-size: 14px; }
     }
+    /* ── SEARCH ── */
+    .search-bar {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 14px; flex: 1; max-width: 480px;
+      transition: border-color .15s;
+    }
+    .search-input-wrap:focus-within { border-color: var(--accent); }
+    .search-icon { font-size: 14px; color: var(--text-muted); flex-shrink: 0; }
+    .search-input-wrap input {
+      background: none; border: none; color: var(--text); outline: none;
+      font-size: 14px; flex: 1; min-width: 0; font-family: inherit;
+    }
+    .search-input-wrap input::placeholder { color: var(--text-muted); }
+    .search-clear {
+      background: none; border: none; color: var(--text-muted); cursor: pointer;
+      font-size: 14px; padding: 0; line-height: 1; transition: color .15s; flex-shrink: 0;
+    }
+    .search-clear:hover { color: var(--text); }
+    .search-count { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+    .search-result {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px 16px;
+      display: flex; align-items: center; gap: 12px;
+      transition: background .15s; margin-bottom: 6px;
+    }
+    .search-result:last-child { margin-bottom: 0; }
+    .search-result:hover { background: var(--surface2); }
+    .sr-bar { width: 3px; border-radius: 3px; align-self: stretch; flex-shrink: 0; min-height: 40px; }
+    .sr-bar.achat { background: var(--red); }
+    .sr-bar.vente { background: var(--green); }
+    .sr-body { flex: 1; min-width: 0; }
+    .sr-row1 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 5px; flex-wrap: wrap; }
+    .sr-amount { font-size: 17px; font-weight: 800; flex-shrink: 0; }
+    .sr-amount.achat { color: var(--red); }
+    .sr-amount.vente { color: var(--green); }
+    .sr-desc { font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sr-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--text-muted); }
+    .sr-period { color: var(--accent-light); font-weight: 600; }
+    .sr-type { font-weight: 600; }
+    .search-empty { padding: 48px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
   </style>
 </head>
 <body>
@@ -458,6 +504,20 @@
 
 <!-- ═══════════════════════════════════════ TRANSACTIONS ═══ -->
 <div class="tab active" id="tab-transactions">
+
+  <!-- SEARCH BAR -->
+  <div class="search-bar">
+    <div class="search-input-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Rechercher par description…" oninput="onSearchInput()" autocomplete="off" />
+      <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none" title="Effacer">✕</button>
+    </div>
+    <span class="search-count" id="searchCount"></span>
+  </div>
+
+  <!-- SEARCH RESULTS (hidden when no query) -->
+  <div id="searchResults" style="display:none"></div>
+
   <div class="period-bar">
     <label>Période :</label>
     <select id="periodSelect" onchange="switchPeriod()"></select>
@@ -1943,7 +2003,7 @@ function renderCharts(filteredPeriods) {
 // CLAVIER
 // ═══════════════════════════════════════════════════════
 document.addEventListener('keydown', e => {
-  if (e.key==='Escape') { closeModal(); closePeriodModal(); closeSettings(); }
+  if (e.key==='Escape') { closeModal(); closePeriodModal(); closeSettings(); clearSearch(); }
   if (e.key==='Enter') {
     if (document.getElementById('modalOverlay').classList.contains('open') && document.activeElement.tagName!=='TEXTAREA') saveTransaction();
     if (document.getElementById('modalPeriod').classList.contains('open')) savePeriod();
@@ -2058,6 +2118,92 @@ function checkForUpdates() {
       }, 3000);
     });
   });
+}
+
+// ═══════════════════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════════════════
+let searchQuery = '';
+
+function onSearchInput() {
+  searchQuery = document.getElementById('searchInput').value.trim();
+  document.getElementById('searchClear').style.display = searchQuery ? 'block' : 'none';
+  if (searchQuery.length > 0) {
+    showSearchMode();
+  } else {
+    hideSearchMode();
+  }
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  searchQuery = '';
+  document.getElementById('searchClear').style.display = 'none';
+  document.getElementById('searchCount').textContent = '';
+  hideSearchMode();
+  document.getElementById('searchInput').focus();
+}
+
+function showSearchMode() {
+  document.querySelector('.period-bar').style.display = 'none';
+  document.querySelector('#tab-transactions .summary').style.display = 'none';
+  document.querySelector('.columns').style.display = 'none';
+  document.getElementById('mobileView').style.display = 'none';
+  document.getElementById('searchResults').style.display = 'block';
+  renderSearchResults();
+}
+
+function hideSearchMode() {
+  document.querySelector('.period-bar').style.display = '';
+  document.querySelector('#tab-transactions .summary').style.display = '';
+  document.querySelector('.columns').style.display = '';
+  document.getElementById('mobileView').style.display = '';
+  document.getElementById('searchResults').style.display = 'none';
+}
+
+function renderSearchResults() {
+  const q = searchQuery.toLowerCase();
+  const matches = [];
+
+  data.periods.forEach(p => {
+    [...p.purchases].reverse().forEach(a => {
+      if ((a.desc || '').toLowerCase().includes(q))
+        matches.push({ ...a, _type: 'achat', _periodName: p.name });
+    });
+    [...p.sales].reverse().forEach(v => {
+      if ((v.desc || '').toLowerCase().includes(q))
+        matches.push({ ...v, _type: 'vente', _periodName: p.name });
+    });
+  });
+
+  const count = matches.length;
+  document.getElementById('searchCount').textContent =
+    count === 0 ? '' : `${count} résultat${count > 1 ? 's' : ''}`;
+
+  const container = document.getElementById('searchResults');
+  if (count === 0) {
+    container.innerHTML = `<div class="search-empty">Aucune transaction pour "<strong>${escHtml(searchQuery)}</strong>"</div>`;
+    return;
+  }
+
+  container.innerHTML = matches.map(m => `
+    <div class="search-result">
+      <div class="sr-bar ${m._type}"></div>
+      <div class="sr-body">
+        <div class="sr-row1">
+          <span class="sr-amount ${m._type}">${fmt(m.amount)}</span>
+          <span class="sr-desc">${escHtml(m.desc) || '—'}</span>
+        </div>
+        <div class="sr-meta">
+          <span class="sr-type">${m._type === 'achat' ? '🛒 Achat' : '💰 Vente'}</span>
+          <span>·</span>
+          <span>${escHtml(m.platform)}</span>
+          ${m.game && m.game !== '—' ? `<span>·</span><span>${gameTag(m.game)}</span>` : ''}
+          <span>·</span>
+          <span class="sr-period">📅 ${escHtml(m._periodName)}</span>
+        </div>
+      </div>
+    </div>`).join('');
 }
 
 // ═══════════════════════════════════════════════════════
