@@ -2,8 +2,9 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#0f0f13" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0B0812" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Yuki Cards" />
@@ -22,40 +23,66 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <style>
-    :root {
-      --bg: #0f0f13;
-      --surface: #1a1a24;
-      --surface2: #22222f;
-      --border: #2e2e40;
-      --accent: #7c5cfc;
-      --accent-light: #a084fd;
-      --green: #2ecc71;
-      --red: #e74c3c;
-      --text: #e8e6f0;
-      --text-muted: #8a87a0;
-      --gold: #f0c040;
+    :root{
+      --bg:#0B0812; --bg-glow:radial-gradient(120% 38% at 50% -8%, rgba(123,60,255,.20), transparent 62%);
+      --surface:#16111F; --surface-2:#1E1729; --surface-3:#281F36;
+      --border:#2E2540; --border-strong:#43375C;
+      --text:#F3EFFA; --text-2:#B9AFD0; --text-3:#8F85A8;
+      --primary:#8B4DFF; --primary-hi:#A779FF; --primary-ink:#FFFFFF;
+      --pink:#FF4FA3; --orange:#FF8A3D; --yellow:#FFD23F;
+      --green:#2FE58A; --green-bg:rgba(47,229,138,.13); --green-line:rgba(47,229,138,.38);
+      --red:#FF5C6C;   --red-bg:rgba(255,92,108,.13);   --red-line:rgba(255,92,108,.40);
+      --amber:#FFB547; --amber-bg:rgba(255,181,71,.13);
+      --g-poke:#FFD23F; --g-ygo:#B98CFF; --g-mixte:#FF6FB5; --g-none:#8F86A8;
+      --c1:#8B4DFF; --c2:#FF4FA3; --c3:#FF8A3D; --c4:#FFD23F; --c5:#38D6C9; --c6:#6E8BFF; --c7:#C9A7FF; --c8:#8F86A8; --c9:#B6E34A; --c10:#3FA9F5; --c11:#C2703D;
+      --grad-sunset:linear-gradient(135deg,#7B3CFF 0%,#C23CE6 42%,#FF4FA3 72%,#FF9A3D 100%);
+      --grad-sunset-soft:linear-gradient(135deg,rgba(123,60,255,.26),rgba(255,79,163,.16) 60%,rgba(255,154,61,.14));
+      --grad-horizon:linear-gradient(90deg,#A779FF,#FF4FA3 55%,#FF9A3D);
+      --r-xs:8px; --r-sm:12px; --r-md:16px; --r-lg:20px; --r-xl:28px; --r-pill:999px;
+      --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px;
+      --font:system-ui,-apple-system,"Roboto","Segoe UI",sans-serif;
+      --fs-xs:11px; --fs-sm:12px; --fs-md:14px; --fs-base:15px; --fs-lg:17px; --fs-xl:22px; --fs-2xl:30px;
+      --sh-card:0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.30);
+      --sh-pop:0 -18px 60px rgba(0,0,0,.65);
+      --glow-primary:0 6px 22px rgba(139,77,255,.45);
+      --glow-sunset:0 10px 30px rgba(255,79,163,.38), 0 4px 12px rgba(123,60,255,.40);
+      --ease:cubic-bezier(.2,.8,.2,1); --dur-fast:120ms; --dur:200ms; --dur-slow:320ms;
+      --tap:44px;
+      --fab-bottom:84px; --fab-size:60px;
+      /* legacy aliases (inline styles in JS) */
+      --accent:var(--primary); --accent-light:var(--primary-hi); --text-muted:var(--text-3);
+      --surface2:var(--surface-2); --gold:var(--yellow);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { overflow-x: hidden; max-width: 100vw; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; max-width: 100vw; }
+    body { font-family: var(--font); background: var(--bg-glow), var(--bg); background-attachment: fixed; color: var(--text); min-height: 100vh; overflow-x: hidden; max-width: 100vw; -webkit-font-smoothing: antialiased; }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    svg.ic { width: 22px; height: 22px; flex: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
 
     /* ── HEADER ── */
     header {
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 0 16px; display: flex; align-items: center; gap: 12px;
+      background: rgba(11,8,18,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px;
       height: 56px; position: sticky; top: 0; z-index: 100;
     }
-    .logo { font-size: 17px; font-weight: 700; color: var(--accent-light); white-space: nowrap; }
-    .logo span { color: var(--gold); }
-    nav { display: flex; gap: 4px; flex: 1; min-width: 0; overflow: hidden; }
-    nav button {
-      background: none; border: none; color: var(--text-muted);
-      padding: 7px 14px; border-radius: 8px; cursor: pointer;
-      font-size: 13px; font-weight: 500; transition: all .15s; white-space: nowrap;
+    .logo { font-size: var(--fs-lg); font-weight: 800; letter-spacing: -.2px; white-space: nowrap; }
+    .logo b { background: var(--grad-horizon); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .logo em { font-style: normal; color: var(--yellow); margin: 0 3px; }
+    header nav { display: flex; gap: 4px; flex: 1; min-width: 0; overflow: hidden; }
+    header nav button {
+      background: none; border: none; color: var(--text-3);
+      height: var(--tap); padding: 0 16px; border-radius: var(--r-pill); cursor: pointer;
+      font-size: var(--fs-md); font-weight: 600; transition: all var(--dur) var(--ease); white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 8px;
     }
-    nav button:hover { background: var(--surface2); color: var(--text); }
-    nav button.active { background: var(--accent); color: #fff; }
-    .header-right { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+    header nav button svg { width: 20px; height: 20px; }
+    header nav button:hover { background: var(--surface-2); color: var(--text); }
+    header nav button.active { background: var(--grad-sunset-soft); color: var(--text); box-shadow: inset 0 0 0 1px rgba(167,121,255,.5); }
+    .header-right { display: flex; align-items: center; gap: 4px; margin-left: auto; flex-shrink: 0; }
     .sync-badge {
       display: flex; align-items: center; gap: 5px;
       font-size: 11px; color: var(--text-muted); white-space: nowrap;
@@ -69,15 +96,17 @@
     .sync-dot.red { background: var(--red); }
     .sync-dot.offline { background: #555; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-    .btn-icon {
-      background: none; border: 1px solid var(--border); color: var(--text-muted);
-      width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; transition: all .15s;
+    .ibtn {
+      width: var(--tap); height: var(--tap); border-radius: var(--r-sm); border: none; background: none;
+      display: grid; place-items: center; color: var(--text-2); position: relative; cursor: pointer;
+      transition: background var(--dur) var(--ease), color var(--dur), transform var(--dur-fast) var(--ease);
     }
-    .btn-icon:hover { border-color: var(--accent); color: var(--accent-light); }
-    .btn-icon:disabled { opacity: .3; cursor: not-allowed; }
-    .btn-icon:disabled:hover { border-color: var(--border); color: var(--text-muted); }
+    .ibtn:hover { background: var(--surface-2); color: var(--text); }
+    .ibtn:active { transform: scale(.97); }
+    .ibtn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--primary), var(--glow-primary); }
+    .undo:disabled { color: var(--text-3); opacity: .32; background: none; cursor: default; }
+    .undo.on { color: #fff; background: var(--grad-sunset-soft); box-shadow: inset 0 0 0 1px rgba(167,121,255,.6), var(--glow-primary); }
+    .undo.on::after { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--bg); }
 
     /* ── MAIN ── */
     main { padding: 16px; max-width: 1400px; margin: 0 auto; }
@@ -85,36 +114,58 @@
     .tab.active { display: block; }
 
     /* ── PERIOD BAR ── */
-    .period-bar {
-      display: flex; align-items: center; gap: 8px;
-      margin-bottom: 16px; flex-wrap: wrap;
+    .period-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: nowrap; }
+    .ov { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+    .psel {
+      position: relative; flex: 1; min-width: 0; height: 48px; display: flex; align-items: center; gap: 8px;
+      padding: 0 10px 0 14px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); cursor: pointer;
     }
-    .period-bar label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .psel:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139,77,255,.25); }
+    .psel-t { flex: 1; min-width: 0; }
+    .psel-nm { display: block; font-size: var(--fs-base); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .psel svg.ic { width: 18px; height: 18px; color: var(--text-2); }
+    .psel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .pbar-btn {
+      flex: none; height: 48px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border);
+      font-family: inherit; cursor: pointer; transition: transform var(--dur-fast) var(--ease), border-color var(--dur);
+    }
+    .pbar-btn:active { transform: scale(.97); }
+    .pbar-btn:hover { border-color: var(--primary); }
+    .pbar-new { padding: 0 12px; font-size: var(--fs-md); font-weight: 700; color: var(--primary-hi); white-space: nowrap; }
+    .pbar-more { width: 48px; display: grid; place-items: center; color: var(--text-2); }
+
+    /* ── HERO SUMMARY ── */
+    .hero {
+      position: relative; border-radius: var(--r-lg); padding: 14px 16px 12px; margin-bottom: 12px; overflow: hidden;
+      border: 1px solid transparent; background: linear-gradient(var(--surface),var(--surface)) padding-box, var(--grad-sunset) border-box;
+      box-shadow: var(--sh-card);
+    }
+    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 90% at 100% 0%,rgba(255,79,163,.16),transparent 60%), radial-gradient(80% 80% at 0% 0%,rgba(123,60,255,.20),transparent 60%); }
+    .hero > * { position: relative; }
+    .hero .hero-deco { position: absolute; right: 14px; top: 12px; width: 34px; height: 48px; transform: rotate(12deg); filter: drop-shadow(0 4px 10px rgba(255,79,163,.35)); }
+    .hero-big { font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -.5px; line-height: 1.15; margin-top: 2px; padding-right: 48px; }
+    .hero-split { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .hero-split > div { min-width: 0; }
+    .hero-split > div + div { padding-left: 14px; border-left: 1px solid var(--border); }
+    .hero-v { font-size: var(--fs-lg); font-weight: 800; margin-top: 2px; }
+    .hero .pos { color: var(--green); }
+    .hero .neg { color: var(--red); }
     select {
-      background: var(--surface2); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; outline: none;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: var(--r-sm); font-size: var(--fs-md); font-family: inherit; cursor: pointer; outline: none;
     }
-    select:focus { border-color: var(--accent); }
+    select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139,77,255,.25); }
 
     /* ── BUTTONS ── */
-    .btn { padding: 8px 14px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-light); }
-    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { border-color: var(--accent); color: var(--accent-light); }
-    .btn-danger { background: rgba(231,76,60,.15); color: var(--red); border: 1px solid rgba(231,76,60,.3); }
-    .btn-danger:hover { background: rgba(231,76,60,.25); }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
-
-    /* ── SUMMARY ── */
-    .summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
-    .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; text-align: center; }
-    .summary-card .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
-    .summary-card .amount { font-size: 22px; font-weight: 700; }
-    .summary-card.achats .amount { color: var(--red); }
-    .summary-card.ventes .amount { color: var(--green); }
-    .amount.pos { color: var(--green) !important; }
-    .amount.neg { color: var(--red) !important; }
+    .btn { padding: 8px 16px; border-radius: var(--r-sm); border: none; font-family: inherit; font-size: var(--fs-md); font-weight: 700; cursor: pointer; transition: all var(--dur) var(--ease); }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--grad-sunset); color: #fff; box-shadow: var(--glow-sunset); }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { background: var(--surface-3); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary-hi); }
+    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
+    .btn-danger:hover { background: rgba(255,92,108,.22); }
+    .btn-sm { padding: 4px 12px; font-size: var(--fs-sm); }
 
     /* ── COLUMNS ── */
     .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -131,14 +182,21 @@
     td { padding: 8px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: var(--surface2); }
-    .amount-cell { font-weight: 700; font-size: 13px; }
+    .desc-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+    .amount-cell { font-weight: 700; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .amount-cell.achat { color: var(--red); }
     .amount-cell.vente { color: var(--green); }
-    .tag { display: inline-block; padding: 2px 7px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-    .tag-poke { background: rgba(240,192,64,.15); color: var(--gold); }
-    .tag-ygo  { background: rgba(124,92,252,.2); color: var(--accent-light); }
-    .tag-mixte{ background: rgba(46,204,113,.15); color: var(--green); }
-    .tag-none { background: var(--surface2); color: var(--text-muted); }
+    .tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px 0 3px; border-radius: var(--r-pill); font-size: 11px; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+    .tag svg { width: 16px; height: 16px; flex: none; }
+    .tag-poke { background: rgba(255,210,63,.13); color: var(--g-poke); }
+    .tag-ygo  { background: rgba(185,140,255,.15); color: var(--g-ygo); }
+    .tag-mixte{ background: rgba(255,111,181,.13); color: var(--g-mixte); }
+    .tag-none { background: rgba(143,134,168,.13); color: var(--g-none); }
+    .table-wrap .tag { padding: 0 7px; font-weight: 600; }
+    .table-wrap .tag svg { display: none; }
+    .table-wrap th, .table-wrap td { padding-left: 9px; padding-right: 9px; }
+    .table-wrap .btn-sm { padding: 4px 10px; }
+    .table-wrap .amount-cell { font-variant-numeric: normal; }
     .empty-state { padding: 36px; text-align: center; color: var(--text-muted); font-size: 13px; }
 
     /* ── STATUS TOGGLE ── */
@@ -148,12 +206,12 @@
       transition: all .15s; white-space: nowrap; letter-spacing: .2px;
     }
     .status-btn.done {
-      border-color: rgba(46,204,113,.35); color: var(--green);
-      background: rgba(46,204,113,.08);
+      border-color: var(--green-line); color: var(--green);
+      background: var(--green-bg);
     }
     .status-btn.pending {
-      border-color: rgba(240,192,64,.35); color: var(--gold);
-      background: rgba(240,192,64,.08);
+      border-color: rgba(255,181,71,.38); color: var(--amber);
+      background: var(--amber-bg);
     }
     .status-btn:hover { opacity: .75; transform: scale(.97); }
 
@@ -165,53 +223,63 @@
     }
     .notes-cell:empty::after { content: '—'; opacity: .4; font-style: normal; }
 
-    /* ── TOGGLE SWITCH (modal) ── */
-    .toggle-row { display: flex; align-items: center; gap: 10px; }
-    .toggle-switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
-    .toggle-switch input { opacity: 0; width: 0; height: 0; }
-    .toggle-slider {
-      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-      background: var(--surface2); border: 1px solid var(--border);
-      border-radius: 22px; transition: .2s;
-    }
-    .toggle-slider:before {
-      position: absolute; content: ""; height: 16px; width: 16px;
-      left: 2px; bottom: 2px; background: var(--text-muted);
-      border-radius: 50%; transition: .2s;
-    }
-    input:checked + .toggle-slider { background: rgba(46,204,113,.2); border-color: var(--green); }
-    input:checked + .toggle-slider:before { transform: translateX(18px); background: var(--green); }
-    .toggle-label-text { font-size: 13px; font-weight: 600; transition: color .2s; }
+    /* ── STATUS SWITCH (sheet) ── */
+    .st-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; height: 52px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--border); }
+    .st-sw button { border: 0; border-radius: var(--r-sm); background: none; color: var(--text-3); font-family: inherit; font-size: var(--fs-md); font-weight: 700; cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+    .st-sw button.on.ok { background: var(--green-bg); color: var(--green); box-shadow: inset 0 0 0 1px var(--green-line); }
+    .st-sw button.on.wt { background: var(--amber-bg); color: var(--amber); box-shadow: inset 0 0 0 1px rgba(255,181,71,.4); }
+    .st-sw button:focus-visible, .gt:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--primary); }
 
-    /* ── MODAL ── */
+    /* ── JEU TILES ── */
+    .games { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .gt { position: relative; height: 76px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 2px; font-family: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); cursor: pointer; }
+    .gt svg { width: 30px; height: 30px; }
+    .gt span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gt.on { color: var(--text); border: 1.5px solid transparent; background: linear-gradient(var(--surface-3), var(--surface-3)) padding-box, var(--grad-sunset) border-box; box-shadow: var(--glow-primary); }
+    .gt.on::after { content: "✓"; position: absolute; top: 5px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--grad-sunset); color: #fff; font-size: 10px; font-weight: 900; display: grid; place-items: center; }
+
+    /* ── MODAL / BOTTOM SHEET ── */
     .modal-overlay {
       display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,.65); z-index: 200;
+      background: rgba(5,3,10,.62); z-index: 200;
       align-items: center; justify-content: center;
     }
     .modal-overlay.open { display: flex; }
     .modal {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 24px; width: 440px;
-      max-width: 95vw; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--r-xl); width: 440px; box-shadow: var(--sh-pop);
+      max-width: 95vw; max-height: 90%; display: flex; flex-direction: column; overflow: hidden;
     }
-    .modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 18px; }
-    .form-group { margin-bottom: 13px; }
-    .form-group label { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 5px; }
+    .modal .grab { display: none; width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 8px auto 0; flex: none; }
+    .modal h3 { font-size: 19px; font-weight: 800; flex: 1; min-width: 0; }
+    .modal-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 4px 20px 12px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: var(--fs-xs); color: var(--text-2); font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%; background: var(--surface2); border: 1px solid var(--border);
-      color: var(--text); padding: 10px 12px; border-radius: 8px;
-      font-size: 14px; outline: none; transition: border-color .15s; font-family: inherit;
+      width: 100%; min-height: 48px; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 12px 14px; border-radius: var(--r-sm);
+      font-size: var(--fs-base); outline: none; transition: border-color var(--dur), box-shadow var(--dur); font-family: inherit;
     }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
-    .form-group textarea { resize: vertical; min-height: 55px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139,77,255,.28); }
+    .form-group textarea { resize: vertical; min-height: 64px; line-height: 1.35; }
+    .form-group #fAmount { font-size: var(--fs-xl); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .modal-actions { flex: none; display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; padding: 12px 20px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+    .modal-actions .btn { height: 52px; border-radius: var(--r-md); font-size: var(--fs-base); font-weight: 800; }
+    .modal-actions .btn:only-child { grid-column: 1 / -1; }
+    @media (max-width: 900px) {
+      .sheet-overlay.open { align-items: flex-end; }
+      .sheet-overlay .modal { width: 100%; max-width: none; max-height: calc(100% - 24px); border-radius: var(--r-xl) var(--r-xl) 0 0; border-bottom: 0; }
+      .sheet-overlay .modal .grab { display: block; }
+      .sheet-overlay .modal-actions { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+    }
 
     /* ── SETTINGS MODAL ── */
     .settings-modal { width: 560px; }
-    .settings-section { border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .settings-section h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-    .settings-section p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px; }
+    .settings-section { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
+    .settings-section h4 { font-size: var(--fs-base); font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .settings-section p { font-size: 13px; color: var(--text-2); line-height: 1.6; margin-bottom: 12px; }
+    .settings-section .form-group input { background: var(--surface); }
+    .settings-section .btn { min-height: var(--tap); border-radius: var(--r-sm); }
     .guide-steps { list-style: none; counter-reset: steps; }
     .guide-steps li {
       counter-increment: steps; display: flex; gap: 12px;
@@ -225,8 +293,8 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
     }
-    .guide-steps li a { color: var(--accent-light); }
-    .guide-toggle { background: none; border: none; color: var(--accent-light); cursor: pointer; font-size: 13px; padding: 0; margin-bottom: 10px; }
+    .guide-steps li a { color: var(--accent-light); padding: 12px 0; margin: -12px 0; }
+    .guide-toggle { background: none; border: none; color: var(--accent-light); cursor: pointer; font-size: 13px; padding: 0; min-height: var(--tap); text-align: left; margin-bottom: 2px; }
     .guide-content { display: none; }
     .guide-content.open { display: block; }
     .code-snippet { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 12px; font-family: monospace; color: var(--gold); margin: 8px 0; word-break: break-all; }
@@ -236,32 +304,70 @@
     .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
     /* ── DASHBOARD ── */
-    .dash-period-bar {
-      display: flex; align-items: center; gap: 8px;
-      margin-bottom: 16px; flex-wrap: wrap;
+    .dash-period-bar { max-width: 420px; }
+    .hero-sub { font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); margin-top: 2px; }
+    .dash-hero .hero-split .ov { overflow-wrap: anywhere; }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 14px 12px; box-shadow: var(--sh-card); min-width: 0; }
+    @media (min-width: 901px) { .charts-grid { grid-template-columns: repeat(3, 1fr); } }
+    .chart-card.chart-wide { grid-column: 1 / -1; }
+    .chart-card h3, .periods-table-wrap h3 { font-size: var(--fs-sm); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .chart-card h3 svg, .periods-table-wrap h3 svg { width: 12px; height: 12px; color: var(--pink); flex: none; }
+    .chart-box { position: relative; width: 100%; }
+    .donut { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; }
+    .ring { position: relative; width: 120px; height: 120px; }
+    .ring-c { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; font-size: var(--fs-sm); font-weight: 800; line-height: 1.2; }
+    .ring-c small { display: block; font-size: 10px; font-weight: 600; color: var(--text-3); }
+    .leg { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .lg { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; font-size: var(--fs-sm); min-width: 0; }
+    .lg > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lg i { width: 10px; height: 10px; border-radius: 3px; justify-self: center; }
+    .lg svg { width: 20px; height: 20px; }
+    .lg .a { font-weight: 700; color: var(--text); }
+    .lg .pc { color: var(--text-3); font-size: var(--fs-xs); margin-left: 4px; }
+    .leg-empty { font-size: var(--fs-sm); color: var(--text-3); }
+    .periods-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-card); }
+    .periods-table-wrap h3 { padding: 14px 16px 0; }
+    .periods-table-wrap tr.sel td { background: rgba(139,77,255,.10); }
+    .recap { display: none; padding: 0 14px 4px; }
+    .recap .rr { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .recap .rr:first-child { border-top: 0; }
+    .recap .rr.sel { margin: 0 -14px; padding: 10px 14px; background: rgba(139,77,255,.10); }
+    .recap .rr > div:first-child { flex: 1; min-width: 0; }
+    .recap .rr > div:last-child { flex: none; font-weight: 800; }
+    .recap .n { font-size: var(--fs-md); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .recap .d { font-size: var(--fs-xs); color: var(--text-3); margin-top: 2px; }
+    .recap .pos { color: var(--green); } .recap .neg { color: var(--red); }
+    @media (max-width: 900px) {
+      .periods-table-wrap table { display: none; }
+      .recap { display: block; }
+      .periods-table-wrap h3 { margin-bottom: 4px; }
     }
-    .dash-period-bar label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-    .dashboard-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 22px; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; }
-    .stat-card .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
-    .stat-card .stat-value { font-size: 26px; font-weight: 800; }
-    .stat-card .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
-    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .chart-card h3 { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 14px; text-transform: uppercase; letter-spacing: .4px; }
-    .chart-card canvas { max-height: 210px; }
-    .periods-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    .periods-table-wrap h3 { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    /* pending meta: période */
+    .tx-rmeta .per { color: var(--primary-hi); }
 
     /* ── NOTIFICATION ── */
     .notif {
-      position: fixed; bottom: 20px; right: 20px;
-      background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); padding: 11px 18px; border-radius: 10px;
-      font-size: 13px; font-weight: 500; box-shadow: 0 4px 20px rgba(0,0,0,.5);
-      transform: translateY(80px); opacity: 0; transition: all .3s; z-index: 999;
+      position: fixed; bottom: 88px; right: 16px; max-width: calc(100vw - 32px);
+      background: var(--surface-3); border: 1px solid var(--border);
+      color: var(--text); padding: 12px 16px; border-radius: var(--r-md);
+      font-size: var(--fs-md); font-weight: 600; box-shadow: var(--sh-pop);
+      transform: translateY(24px); opacity: 0; pointer-events: none;
+      transition: transform var(--dur-slow) var(--ease), opacity var(--dur-slow) var(--ease); z-index: 999;
     }
     .notif.show { transform: translateY(0); opacity: 1; }
+    .update-toast {
+      display: none; position: fixed; z-index: 140; bottom: 24px; right: 16px;
+      width: min(420px, calc(100vw - 32px)); height: 52px; align-items: center; gap: var(--s-3);
+      padding: 0 6px 0 var(--s-4); border-radius: var(--r-md); background: var(--grad-sunset);
+      color: #fff; font-size: var(--fs-md); font-weight: 700; box-shadow: var(--glow-sunset);
+    }
+    .update-toast.show { display: flex; }
+    .update-toast span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .update-toast button {
+      height: 40px; padding: 0 var(--s-4); border: none; border-radius: var(--r-sm); cursor: pointer;
+      background: rgba(255,255,255,.22); color: #fff; font-family: inherit; font-size: var(--fs-md); font-weight: 800;
+    }
 
     /* ── MOBILE CARD VIEW ── */
     .mobile-view { display: none; }
@@ -270,9 +376,9 @@
       .columns { display: none; }
       .mobile-view { display: block; }
       body { overflow-x: hidden; }
-      main { overflow-x: hidden; padding-bottom: 72px; }
+      main { overflow-x: hidden; padding-bottom: 96px; }
       /* Cacher la nav du header sur mobile */
-      nav { display: none; }
+      header nav { display: none; }
     }
 
     /* ── BOTTOM NAV (mobile uniquement) ── */
@@ -282,94 +388,113 @@
     @media (max-width: 900px) {
       .bottom-nav {
         display: flex; position: fixed; bottom: 0; left: 0; right: 0;
-        background: var(--surface); border-top: 1px solid var(--border);
-        z-index: 120; height: 58px;
+        background: rgba(18,13,26,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        z-index: 120; height: 68px;
       }
       .bottom-nav button {
-        flex: 1; background: none; border: none; color: var(--text-muted);
+        flex: 1; background: none; border: none; color: var(--text-3);
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 3px; cursor: pointer; font-size: 10px; font-weight: 600;
-        letter-spacing: .3px; transition: color .15s; padding: 0;
+        gap: 4px; cursor: pointer; font-family: inherit; font-size: var(--fs-xs); font-weight: 600;
+        transition: color var(--dur) var(--ease); padding: 0;
       }
-      .bottom-nav button .bn-icon { font-size: 20px; line-height: 1; }
-      .bottom-nav button.active { color: var(--accent-light); }
-      .bottom-nav button.active .bn-icon { filter: drop-shadow(0 0 4px rgba(160,132,253,.5)); }
+      .bottom-nav button .bn-icon {
+        width: 56px; height: 30px; border-radius: var(--r-pill); display: grid; place-items: center;
+        transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+      }
+      .bottom-nav button.active { color: var(--text); }
+      .bottom-nav button.active .bn-icon { color: #fff; background: var(--grad-sunset-soft); box-shadow: inset 0 0 0 1px rgba(167,121,255,.5); }
     }
 
     /* ── MOBILE SUB-TABS (Achats / Ventes) ── */
     .mobile-tabs {
-      display: flex; gap: 0; margin-bottom: 12px;
-      background: var(--surface2); border-radius: 10px;
-      padding: 3px; border: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: 54px; margin-bottom: 12px;
+      background: var(--surface); border-radius: var(--r-pill); padding: 4px; border: 1px solid var(--border);
     }
     .mobile-tab-btn {
-      flex: 1; background: none; border: none; cursor: pointer;
-      padding: 9px 0; border-radius: 8px;
-      font-size: 13px; font-weight: 600; color: var(--text-muted);
-      transition: all .18s; display: flex; align-items: center;
-      justify-content: center; gap: 6px;
+      height: 44px; background: none; border: none; cursor: pointer; border-radius: var(--r-pill);
+      font-family: inherit; font-size: var(--fs-md); font-weight: 700; color: var(--text-3);
+      transition: all var(--dur) var(--ease); display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .mobile-tab-btn.active {
-      background: var(--surface); color: var(--text);
-      box-shadow: 0 1px 4px rgba(0,0,0,.4);
-    }
-    .mobile-tab-btn.active.achat { color: var(--red); }
-    .mobile-tab-btn.active.vente { color: var(--green); }
+    .mobile-tab-btn.active.achat { background: var(--red-bg); color: var(--red); box-shadow: inset 0 0 0 1px var(--red-line); }
+    .mobile-tab-btn.active.vente { background: var(--green-bg); color: var(--green); box-shadow: inset 0 0 0 1px var(--green-line); }
     .mobile-tab-count {
-      font-size: 11px; font-weight: 700;
-      background: var(--surface2); border-radius: 20px;
-      padding: 1px 6px; min-width: 20px; text-align: center;
+      min-width: 22px; height: 20px; padding: 0 6px; border-radius: var(--r-pill);
+      background: var(--surface-3); color: var(--text-2); font-size: var(--fs-xs); font-weight: 700; display: inline-grid; place-items: center;
     }
-    .mobile-tab-btn.active .mobile-tab-count {
-      background: var(--border);
+
+    /* ── TRANSACTION ROWS (mobile) ── */
+    .tx-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-card); }
+    .tx-row { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 12px 14px; border-top: 1px solid var(--border); cursor: pointer; transition: background var(--dur-fast); }
+    .tx-row:first-child { border-top: 0; }
+    .tx-row:active { background: var(--surface-2); }
+    .gic { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; flex: none; background: var(--surface-3); }
+    .gic svg { width: 26px; height: 26px; }
+    .gic.poke { background: rgba(255,210,63,.12); } .gic.ygo { background: rgba(185,140,255,.15); } .gic.mixte { background: rgba(255,111,181,.12); }
+    .tx-rm { flex: 1; min-width: 0; }
+    .tx-rdesc { font-size: var(--fs-base); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-rmeta { display: flex; align-items: center; gap: 5px; font-size: var(--fs-sm); color: var(--text-3); margin-top: 3px; flex-wrap: wrap; row-gap: 1px; }
+    .tx-rmeta span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-rmeta svg.ic { width: 14px; height: 14px; }
+    .tx-re { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+    .tx-ramt { font-size: 16px; font-weight: 800; }
+    .tx-ramt.pos { color: var(--green); } .tx-ramt.neg { color: var(--red); }
+    .st-pill { position: relative; height: 24px; padding: 0 9px; border: 0; border-radius: var(--r-pill); font-family: inherit; font-size: var(--fs-xs); font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
+    .st-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .st-pill::after { content: ""; position: absolute; inset: -10px -6px; }
+    .st-pill.done { color: var(--green); background: var(--green-bg); }
+    .st-pill.wait { color: var(--amber); background: var(--amber-bg); }
+    .tx-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 16px 8px; color: var(--text-2); }
+    .tx-empty-cards { position: relative; width: 120px; height: 110px; margin-bottom: 14px; }
+    .tx-empty-cards svg { position: absolute; width: 62px; height: 86px; top: 8px; filter: drop-shadow(0 10px 18px rgba(0,0,0,.5)); }
+    .tx-empty-cards .c1 { left: 12px; transform: rotate(-14deg); opacity: .55; }
+    .tx-empty-cards .c2 { left: 46px; transform: rotate(10deg); }
+    .tx-empty b { font-size: var(--fs-base); color: var(--text); }
+    .tx-empty p { font-size: var(--fs-sm); color: var(--text-3); margin-top: 4px; }
+
+    /* ── PERIOD ACTION SHEET ── */
+    .act-overlay { background: rgba(5,3,10,.62); }
+    .act-sheet { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-xl); padding: 16px 20px; width: 440px; max-width: 95vw; box-shadow: var(--sh-pop); }
+    .act-h { padding: 0 4px 8px; }
+    .act-h h3 { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .act { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 8px 4px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); font-family: inherit; font-size: var(--fs-base); font-weight: 600; text-align: left; cursor: pointer; }
+    .act .ai { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; flex: none; background: var(--surface-3); color: var(--text-2); }
+    .act.red { color: var(--red); } .act.red .ai { background: var(--red-bg); color: var(--red); }
+    .act small { display: block; font-size: var(--fs-sm); color: var(--text-3); font-weight: 500; margin-top: 2px; }
+    .act-cancel { width: 100%; height: 52px; margin-top: 12px; border-radius: var(--r-md); font-size: var(--fs-base); font-weight: 800; }
+
+    /* ── DELETE CONFIRM + SHEET TRASH ── */
+    .modal-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 12px 8px 20px; }
+    .sheet-trash { display: none; flex: none; width: 44px; height: 44px; border-radius: var(--r-sm); place-items: center; border: 1px solid var(--red-line); background: var(--red-bg); color: var(--red); cursor: pointer; }
+    .sheet-trash.on { display: grid; }
+    .sheet-trash svg.ic { width: 20px; height: 20px; }
+    .cdlg-overlay { background: rgba(5,3,10,.62); z-index: 300; }
+    .cdlg-overlay.closing { display: flex; opacity: 0; }
+    .cdlg { width: 400px; max-width: calc(100vw - 48px); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-xl); padding: 24px 20px 20px; text-align: center; box-shadow: var(--sh-pop); animation: cdlgIn var(--dur-slow) var(--ease); }
+    .cdlg-ic { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--red-bg); color: var(--red); }
+    .cdlg-ic svg.ic { width: 26px; height: 26px; }
+    .cdlg h3 { font-size: var(--fs-lg); font-weight: 800; overflow-wrap: anywhere; }
+    .cdlg p { font-size: var(--fs-md); color: var(--text-2); margin-top: 8px; overflow-wrap: anywhere; }
+    .cdlg p .amt { display: block; font-size: var(--fs-xl); font-weight: 800; color: var(--text); margin-bottom: 2px; }
+    .cdlg p .ds { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .cdlg p b { color: var(--text); }
+    .cdlg-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+    .cdlg-btns .btn { height: 52px; border-radius: var(--r-md); font-size: var(--fs-base); font-weight: 800; justify-content: center; }
+    .cdlg-ok { background: var(--red); color: #1A0A0E; border: 0; }
+    @keyframes cdlgIn { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .cdlg { animation: none; } }
+    @media (max-width: 900px) {
+      .act-overlay.open { align-items: flex-end; }
+      .act-sheet { width: 100%; max-width: none; border-radius: var(--r-xl) var(--r-xl) 0 0; border-bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
     }
     .mobile-tab-panel { display: none; }
     .mobile-tab-panel.active { display: block; }
-
-    .card-section-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 0 6px;
-    }
-    .card-section-header h3 {
-      font-size: 12px; font-weight: 700; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: .5px;
-      display: flex; align-items: center; gap: 7px;
-    }
-
-    .tx-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px;
-      margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
-      transition: background .15s;
-    }
-    .tx-card:active { background: var(--surface2); }
-
-    .tx-bar { width: 3px; border-radius: 3px; align-self: stretch; flex-shrink: 0; min-height: 42px; }
-    .tx-bar.achat { background: var(--red); }
-    .tx-bar.vente { background: var(--green); }
-
-    .tx-main { flex: 1; min-width: 0; }
-    .tx-row1 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; gap: 8px; }
-    .tx-amount-m { font-size: 16px; font-weight: 800; flex-shrink: 0; }
-    .tx-amount-m.achat { color: var(--red); }
-    .tx-amount-m.vente { color: var(--green); }
-    .tx-desc-m { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 5px; }
-    .tx-meta-m { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .tx-platform-m { font-size: 11px; color: var(--text-muted); }
-    .tx-actions-m { display: flex; gap: 5px; flex-shrink: 0; }
-    .tx-btn-m {
-      width: 34px; height: 34px; border-radius: 8px;
-      border: 1px solid var(--border); background: none;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; cursor: pointer; color: var(--text-muted);
-    }
-    .tx-btn-m.del { border-color: rgba(231,76,60,.3); color: var(--red); background: rgba(231,76,60,.05); }
 
     /* ── FAB SPEED DIAL ── */
     .fab-container {
       position: fixed; bottom: 24px; right: 20px;
       display: none; flex-direction: column; align-items: flex-end; gap: 12px;
-      z-index: 150;
+      z-index: 150; pointer-events: none; /* closed menu must not block what lies under it */
     }
     .fab-hidden { display: none !important; }
     .fab-menu { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
@@ -381,56 +506,50 @@
     .fab-option.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
     .fab-option-label {
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); font-size: 13px; font-weight: 600;
-      padding: 6px 14px; border-radius: 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.5); white-space: nowrap;
+      color: var(--text); font-size: var(--fs-md); font-weight: 700;
+      padding: 8px 16px; border-radius: var(--r-pill);
+      box-shadow: var(--sh-card); white-space: nowrap;
     }
     .fab-mini {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: none; cursor: pointer; flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: none; cursor: pointer; flex-shrink: 0; color: #1A0710;
       display: flex; align-items: center; justify-content: center;
-      font-size: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.4);
+      font-size: 16px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,.4);
     }
     .fab-mini.achat { background: var(--red); }
     .fab-mini.vente { background: var(--green); }
     .fab-main {
-      width: 56px; height: 56px; border-radius: 50%;
-      background: var(--accent); color: #fff;
-      border: none; cursor: pointer; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px; font-weight: 300;
-      box-shadow: 0 4px 16px rgba(124,92,252,.55);
-      transition: transform .25s, background .2s;
+      width: var(--fab-size); height: var(--fab-size); border-radius: 50%;
+      background: var(--grad-sunset); color: #fff;
+      border: none; cursor: pointer; flex-shrink: 0; pointer-events: auto;
+      display: grid; place-items: center;
+      box-shadow: var(--glow-sunset);
+      transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
     }
-    .fab-main.open { transform: rotate(45deg); background: var(--surface2); box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+    .fab-main svg { width: 28px; height: 28px; }
+    .fab-main:active { transform: scale(.97); }
+    .fab-main.open { transform: rotate(45deg); }
     .fab-backdrop {
       display: none; position: fixed; inset: 0; z-index: 149;
-      background: rgba(0,0,0,.35);
+      background: rgba(5,3,10,.45);
     }
     .fab-backdrop.open { display: block; }
 
     @media (max-width: 900px) {
-      .fab-container { display: flex; bottom: 74px; }
+      .fab-container { display: flex; bottom: var(--fab-bottom); right: 16px; }
+      .notif { bottom: calc(var(--fab-bottom) + var(--fab-size) + 12px); }
+      .update-toast { bottom: calc(var(--fab-bottom) + var(--fab-size) + 12px); left: 16px; right: 16px; width: auto; }
+      body:has(.update-toast.show) .notif { bottom: calc(var(--fab-bottom) + var(--fab-size) + 12px + 52px + 8px); }
     }
 
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
       .columns { grid-template-columns: 1fr; }
-      .summary { grid-template-columns: 1fr 1fr 1fr; }
-      .dashboard-grid { grid-template-columns: 1fr; }
       .charts-grid { grid-template-columns: 1fr; }
       .sync-badge .sync-label-text { display: none; }
-      nav button { padding: 7px 10px; font-size: 12px; }
     }
     @media (max-width: 500px) {
-      .summary { grid-template-columns: 1fr; }
-      .period-bar { gap: 6px; }
-      .summary-card .amount { font-size: 18px; }
-      header { padding: 0 10px; gap: 6px; }
-      .logo { font-size: 14px; }
-      nav button { padding: 6px 8px; font-size: 11px; }
       .sync-badge { display: none; }
-      .btn-icon { width: 30px; height: 30px; font-size: 14px; }
     }
     /* ── SEARCH ── */
     .search-bar {
@@ -438,21 +557,22 @@
       margin-bottom: 14px; flex-wrap: wrap;
     }
     .search-input-wrap {
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 12px;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 14px; flex: 1; max-width: 480px;
-      transition: border-color .15s;
+      border-radius: var(--r-pill); height: var(--tap); padding: 0 4px 0 16px; flex: 1; max-width: 480px;
+      transition: border-color var(--dur), box-shadow var(--dur);
     }
-    .search-input-wrap:focus-within { border-color: var(--accent); }
-    .search-icon { font-size: 14px; color: var(--text-muted); flex-shrink: 0; }
+    .search-input-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139,77,255,.25); }
+    .search-icon { width: 18px; height: 18px; color: var(--text-3); flex-shrink: 0; }
     .search-input-wrap input {
       background: none; border: none; color: var(--text); outline: none;
-      font-size: 14px; flex: 1; min-width: 0; font-family: inherit;
+      font-size: var(--fs-md); flex: 1; min-width: 0; height: 100%; font-family: inherit;
     }
-    .search-input-wrap input::placeholder { color: var(--text-muted); }
+    .search-input-wrap input::placeholder { color: var(--text-3); }
     .search-clear {
-      background: none; border: none; color: var(--text-muted); cursor: pointer;
-      font-size: 14px; padding: 0; line-height: 1; transition: color .15s; flex-shrink: 0;
+      background: none; border: none; color: var(--text-3); cursor: pointer;
+      width: var(--tap); height: var(--tap); border-radius: var(--r-pill);
+      font-size: 14px; padding: 0; line-height: 1; transition: color var(--dur); flex-shrink: 0;
     }
     .search-clear:hover { color: var(--text); }
     .search-count { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
@@ -481,22 +601,45 @@
   </style>
 </head>
 <body>
+<!-- SPRITE (UI + game icons) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+  <defs><linearGradient id="cb-sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B3CFF"/><stop offset=".55" stop-color="#E0409E"/><stop offset="1" stop-color="#FF9A3D"/></linearGradient></defs>
+  <symbol id="g-poke" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#F6F1FF"/><path d="M3 16a13 13 0 0 1 26 0z" fill="#FFC933"/><path d="M5.2 11.5a12 12 0 0 1 6-6.6" fill="none" stroke="#FFF3C4" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="16" r="13" fill="none" stroke="#1A1226" stroke-width="2.2"/><path d="M3 16h8.6M20.4 16H29" stroke="#1A1226" stroke-width="2.6"/><circle cx="16" cy="16" r="4.4" fill="#F6F1FF" stroke="#1A1226" stroke-width="2.4"/><circle cx="16" cy="16" r="1.6" fill="#FF8A3D"/></symbol>
+  <symbol id="g-ygo" viewBox="0 0 32 32"><path d="M16 3.2 29.6 27.6H2.4z" fill="#2A1846" stroke="#C99BFF" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 9v2.6M11.7 12.4l1.4 1.5M20.3 12.4l-1.4 1.5" stroke="#FFD23F" stroke-width="1.7" stroke-linecap="round"/><path d="M8.4 20q7.6-7.2 15.2 0q-7.6 7.2-15.2 0z" fill="#F6F1FF"/><circle cx="16" cy="20" r="3.1" fill="#B57BFF"/><circle cx="16" cy="20" r="1.3" fill="#1A1226"/></symbol>
+  <symbol id="g-mixte" viewBox="0 0 32 32"><g transform="translate(10.5 .5) scale(.68)"><path d="M16 3.2 29.6 27.6H2.4z" fill="#2A1846" stroke="#C99BFF" stroke-width="2.6" stroke-linejoin="round"/><path d="M8.4 20q7.6-7.2 15.2 0q-7.6 7.2-15.2 0z" fill="#F6F1FF"/><circle cx="16" cy="20" r="3.1" fill="#B57BFF"/></g><g transform="translate(-.5 10.5) scale(.68)"><circle cx="16" cy="16" r="13" fill="#F6F1FF"/><path d="M3 16a13 13 0 0 1 26 0z" fill="#FFC933"/><circle cx="16" cy="16" r="13" fill="none" stroke="#1A1226" stroke-width="3"/><path d="M3 16h8.6M20.4 16H29" stroke="#1A1226" stroke-width="3"/><circle cx="16" cy="16" r="4.4" fill="#F6F1FF" stroke="#1A1226" stroke-width="2.8"/></g><path d="M27 21.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#FF4FA3"/></symbol>
+  <symbol id="g-none" viewBox="0 0 32 32"><rect x="8" y="4" width="16" height="24" rx="3" fill="none" stroke="#8F86A8" stroke-width="2" stroke-dasharray="3.2 2.6"/><path d="M12.5 16h7" stroke="#8F86A8" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="g-back" viewBox="0 0 120 168"><rect x="2" y="2" width="116" height="164" rx="12" fill="url(#cb-sun)"/><rect x="9" y="9" width="102" height="150" rx="8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><ellipse cx="60" cy="84" rx="34" ry="50" fill="#1A1226" fill-opacity=".55" stroke="#FFD23F" stroke-opacity=".85" stroke-width="2"/><ellipse cx="60" cy="84" rx="24" ry="38" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/><path d="M60 58l5.7 20.3L86 84l-20.3 5.7L60 110l-5.7-20.3L34 84l20.3-5.7z" fill="#FFF3C4"/><circle cx="60" cy="84" r="4.5" fill="#FF4FA3"/></symbol>
+  <symbol id="i-tx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2.2"/><path d="M4.5 7v11a3 3 0 0 0 3 3h8.5"/><path d="M14 7.6l1 2.2 2.3.3-1.7 1.6.5 2.3-2.1-1.2-2.1 1.2.5-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12"/><path d="M7.5 3v2.5a4.5 4.5 0 0 0 9 0V3M7.5 21v-2.5a4.5 4.5 0 0 1 9 0V21"/><path d="M10 19h4"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><rect x="5" y="11" width="3.4" height="6.5" rx="1"/><rect x="10.3" y="5.5" width="3.4" height="12" rx="1"/><rect x="15.6" y="13.5" width="3.4" height="4" rx="1"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"/></symbol>
+</svg>
+
 
 <!-- ══════════ HEADER ══════════ -->
 <header>
-  <div class="logo">Yuki <span>★</span> Cards</div>
+  <div class="logo"><b>Yuki</b><em>★</em><b>Cards</b></div>
   <nav>
-    <button class="active" onclick="switchTab('transactions', this)">📋 Transactions</button>
-    <button onclick="switchTab('pending', this)">⏳ En attente</button>
-    <button onclick="switchTab('dashboard', this)">📊 Dashboard</button>
+    <button class="active" onclick="switchTab('transactions', this)"><svg class="ic"><use href="#i-tx"/></svg>Transactions</button>
+    <button onclick="switchTab('pending', this)"><svg class="ic"><use href="#i-pending"/></svg>En attente</button>
+    <button onclick="switchTab('dashboard', this)"><svg class="ic"><use href="#i-dash"/></svg>Dashboard</button>
   </nav>
   <div class="header-right">
     <div class="sync-badge">
       <div class="sync-dot" id="syncDot"></div>
       <span class="sync-label-text" id="syncLabel">Non connecté</span>
     </div>
-    <button class="btn-icon" id="undoBtn" onclick="undo()" title="Annuler la dernière action (Ctrl+Z)" disabled>↩</button>
-    <button class="btn-icon" onclick="openSettings()" title="Paramètres">⚙️</button>
+    <button class="ibtn undo" id="undoBtn" onclick="undo()" title="Annuler la dernière action (Ctrl+Z)" aria-label="Annuler la dernière action" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+    <button class="ibtn" onclick="openSettings()" title="Paramètres" aria-label="Paramètres"><svg class="ic"><use href="#i-settings"/></svg></button>
   </div>
 </header>
 
@@ -508,7 +651,7 @@
   <!-- SEARCH BAR -->
   <div class="search-bar">
     <div class="search-input-wrap">
-      <span class="search-icon">🔍</span>
+      <svg class="search-icon"><use href="#i-search"/></svg>
       <input type="text" id="searchInput" placeholder="Rechercher par description…" oninput="onSearchInput()" autocomplete="off" />
       <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none" title="Effacer">✕</button>
     </div>
@@ -519,25 +662,22 @@
   <div id="searchResults" style="display:none"></div>
 
   <div class="period-bar">
-    <label>Période :</label>
-    <select id="periodSelect" onchange="switchPeriod()"></select>
-    <button class="btn btn-secondary btn-sm" onclick="openNewPeriod()">+ Nouvelle</button>
-    <button class="btn btn-secondary btn-sm" onclick="openRenamePeriod()">✏️</button>
-    <button class="btn btn-danger btn-sm" onclick="deletePeriod()">🗑</button>
+    <label class="psel">
+      <span class="psel-t"><span class="ov">Période</span><span class="psel-nm" id="periodName"></span></span>
+      <svg class="ic"><use href="#i-chevron"/></svg>
+      <select id="periodSelect" onchange="switchPeriod()" aria-label="Période"></select>
+    </label>
+    <button class="pbar-btn pbar-new" onclick="openNewPeriod()">+ Nouvelle</button>
+    <button class="pbar-btn pbar-more" onclick="openPeriodActions()" title="Actions de la période" aria-label="Actions de la période"><svg class="ic"><use href="#i-more"/></svg></button>
   </div>
 
-  <div class="summary">
-    <div class="summary-card achats">
-      <div class="label">Total achats</div>
-      <div class="amount" id="totalAchats">0,00 €</div>
-    </div>
-    <div class="summary-card ventes">
-      <div class="label">Total ventes</div>
-      <div class="amount" id="totalVentes">0,00 €</div>
-    </div>
-    <div class="summary-card resultat">
-      <div class="label">Résultat</div>
-      <div class="amount" id="totalResultat">0,00 €</div>
+  <div class="hero tx-hero">
+    <svg class="hero-deco"><use href="#g-back"/></svg>
+    <span class="ov">Résultat</span>
+    <div class="hero-big num" id="totalResultat">0,00 €</div>
+    <div class="hero-split">
+      <div><span class="ov">Total achats</span><div class="hero-v num neg" id="totalAchats">0,00 €</div></div>
+      <div><span class="ov">Total ventes</span><div class="hero-v num pos" id="totalVentes">0,00 €</div></div>
     </div>
   </div>
 
@@ -576,11 +716,11 @@
     <!-- Sous-onglets Achats / Ventes -->
     <div class="mobile-tabs">
       <button class="mobile-tab-btn achat active" id="mTabAchat" onclick="switchMobileTab('achat')">
-        <span class="dot-red"></span> Achats
+        Achats
         <span class="mobile-tab-count" id="mTabCountAchat">0</span>
       </button>
       <button class="mobile-tab-btn vente" id="mTabVente" onclick="switchMobileTab('vente')">
-        <span class="dot-green"></span> Ventes
+        Ventes
         <span class="mobile-tab-count" id="mTabCountVente">0</span>
       </button>
     </div>
@@ -604,26 +744,20 @@
 <!-- ══ BOTTOM NAV (mobile) ══ -->
 <nav class="bottom-nav" id="bottomNav">
   <button class="active" id="bn-transactions" onclick="switchTab('transactions', this); syncBottomNav('transactions')">
-    <span class="bn-icon">📋</span>Transactions
+    <span class="bn-icon"><svg class="ic"><use href="#i-tx"/></svg></span>Transactions
   </button>
   <button id="bn-pending" onclick="switchTab('pending', this); syncBottomNav('pending')">
-    <span class="bn-icon">⏳</span>En attente
+    <span class="bn-icon"><svg class="ic"><use href="#i-pending"/></svg></span>En attente
   </button>
   <button id="bn-dashboard" onclick="switchTab('dashboard', this); syncBottomNav('dashboard')">
-    <span class="bn-icon">📊</span>Dashboard
+    <span class="bn-icon"><svg class="ic"><use href="#i-dash"/></svg></span>Dashboard
   </button>
 </nav>
 
 <!-- ══ BANNIÈRE MISE À JOUR ══ -->
-<div id="updateBanner" style="display:none;position:fixed;bottom:130px;left:50%;transform:translateX(-50%);
-  background:var(--accent);color:#fff;padding:10px 16px;border-radius:12px;
-  display:none;align-items:center;gap:12px;z-index:500;
-  box-shadow:0 4px 20px rgba(124,92,252,.5);white-space:nowrap;">
-  <span style="font-size:13px;font-weight:600">🔄 Mise à jour disponible</span>
-  <button onclick="window.location.reload()" style="background:rgba(255,255,255,.25);border:none;color:#fff;
-    padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;">
-    Recharger
-  </button>
+<div id="updateBanner" class="update-toast" role="status">
+  <span>🔄 Mise à jour disponible</span>
+  <button onclick="window.location.reload()">Recharger</button>
 </div>
 
 <!-- ══ FAB SPEED DIAL ══ -->
@@ -639,24 +773,19 @@
       <button class="fab-mini achat" onclick="fabAdd('achat')">＋</button>
     </div>
   </div>
-  <button class="fab-main" id="fabMain" onclick="toggleFab()">+</button>
+  <button class="fab-main" id="fabMain" onclick="toggleFab()" title="Ajouter" aria-label="Ajouter"><svg><use href="#i-plus"/></svg></button>
 </div>
 
 <!-- ═══════════════════════════════════════ EN ATTENTE ═══ -->
 <div class="tab" id="tab-pending">
 
-  <div class="summary">
-    <div class="summary-card achats">
-      <div class="label">Achats en attente</div>
-      <div class="amount" id="pendingCountAchats" style="font-size:22px">0</div>
-    </div>
-    <div class="summary-card ventes">
-      <div class="label">Ventes en attente</div>
-      <div class="amount" id="pendingCountVentes" style="font-size:22px">0</div>
-    </div>
-    <div class="summary-card resultat">
-      <div class="label">Solde attendu</div>
-      <div class="amount" id="pendingSolde">0,00 €</div>
+  <div class="hero">
+    <svg class="hero-deco"><use href="#g-back"/></svg>
+    <span class="ov">Solde attendu</span>
+    <div class="hero-big num" id="pendingSolde">0,00 €</div>
+    <div class="hero-split">
+      <div><span class="ov">Achats en attente</span><div class="hero-v num" id="pendingCountAchats">0</div></div>
+      <div><span class="ov">Ventes en attente</span><div class="hero-v num" id="pendingCountVentes">0</div></div>
     </div>
   </div>
 
@@ -690,11 +819,11 @@
   <div class="mobile-view" id="pendingMobileView">
     <div class="mobile-tabs">
       <button class="mobile-tab-btn achat active" id="pmTabAchat" onclick="switchPendingMobileTab('achat')">
-        <span class="dot-red"></span> Achats
+        Achats
         <span class="mobile-tab-count" id="pmTabCountAchat">0</span>
       </button>
       <button class="mobile-tab-btn vente" id="pmTabVente" onclick="switchPendingMobileTab('vente')">
-        <span class="dot-green"></span> Ventes
+        Ventes
         <span class="mobile-tab-count" id="pmTabCountVente">0</span>
       </button>
     </div>
@@ -713,51 +842,55 @@
 <div class="tab" id="tab-dashboard">
 
   <!-- Sélecteur de période pour le dashboard -->
-  <div class="dash-period-bar">
-    <label>Afficher :</label>
-    <select id="dashPeriodSelect" onchange="onDashPeriodChange()">
-      <option value="all">Toutes les périodes</option>
-    </select>
+  <div class="period-bar dash-period-bar">
+    <label class="psel">
+      <span class="psel-t"><span class="ov">Afficher</span><span class="psel-nm" id="dashPeriodName">Toutes les périodes</span></span>
+      <svg class="ic"><use href="#i-chevron"/></svg>
+      <select id="dashPeriodSelect" onchange="onDashPeriodChange()" aria-label="Afficher">
+        <option value="all">Toutes les périodes</option>
+      </select>
+    </label>
   </div>
 
-  <div class="dashboard-grid">
-    <div class="stat-card">
-      <div class="stat-label" id="dash-label-achats">Total achats (toutes périodes)</div>
-      <div class="stat-value" id="dash-total-achats" style="color:var(--red)">0,00 €</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label" id="dash-label-ventes">Total ventes (toutes périodes)</div>
-      <div class="stat-value" id="dash-total-ventes" style="color:var(--green)">0,00 €</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Résultat</div>
-      <div class="stat-value" id="dash-resultat">0,00 €</div>
-      <div class="stat-sub" id="dash-resultat-sub"></div>
+  <div class="hero dash-hero">
+    <svg class="hero-deco"><use href="#g-back"/></svg>
+    <span class="ov">Résultat</span>
+    <div class="hero-big num" id="dash-resultat">0,00 €</div>
+    <div class="hero-sub" id="dash-resultat-sub"></div>
+    <div class="hero-split">
+      <div><span class="ov" id="dash-label-achats">Total achats (toutes périodes)</span><div class="hero-v num neg" id="dash-total-achats">0,00 €</div></div>
+      <div><span class="ov" id="dash-label-ventes">Total ventes (toutes périodes)</span><div class="hero-v num pos" id="dash-total-ventes">0,00 €</div></div>
     </div>
   </div>
   <div class="charts-grid">
-    <div class="chart-card"><h3>Résultat par période</h3><canvas id="chartPeriods"></canvas></div>
-    <div class="chart-card"><h3>Ventes par plateforme</h3><canvas id="chartPlatforms"></canvas></div>
-    <div class="chart-card"><h3>Achats par jeu</h3><canvas id="chartGameAchats"></canvas></div>
-    <div class="chart-card"><h3>Ventes par jeu</h3><canvas id="chartGameVentes"></canvas></div>
+    <div class="chart-card chart-wide"><h3><svg><use href="#i-sparkle"/></svg>Résultat par période</h3><div class="chart-box" id="chartPeriodsBox"><canvas id="chartPeriods"></canvas></div></div>
+    <div class="chart-card"><h3><svg><use href="#i-sparkle"/></svg>Ventes par plateforme</h3><div class="donut"><div class="ring"><canvas id="chartPlatforms"></canvas><div class="ring-c" id="chartPlatformsTotal"></div></div><div class="leg" id="chartPlatformsLegend"></div></div></div>
+    <div class="chart-card"><h3><svg><use href="#i-sparkle"/></svg>Achats par jeu</h3><div class="donut"><div class="ring"><canvas id="chartGameAchats"></canvas><div class="ring-c" id="chartGameAchatsTotal"></div></div><div class="leg" id="chartGameAchatsLegend"></div></div></div>
+    <div class="chart-card"><h3><svg><use href="#i-sparkle"/></svg>Ventes par jeu</h3><div class="donut"><div class="ring"><canvas id="chartGameVentes"></canvas><div class="ring-c" id="chartGameVentesTotal"></div></div><div class="leg" id="chartGameVentesLegend"></div></div></div>
   </div>
   <div class="periods-table-wrap">
-    <h3>Récapitulatif par période</h3>
+    <h3><svg><use href="#i-sparkle"/></svg>Récapitulatif par période</h3>
     <table>
       <thead><tr><th>Période</th><th>Achats</th><th>Ventes</th><th>Résultat</th><th>Transactions</th></tr></thead>
       <tbody id="dash-periods-body"></tbody>
     </table>
+    <div class="recap" id="dash-periods-list"></div>
   </div>
 </div>
 
 </main>
 
 <!-- ══════════════════ MODAL TRANSACTION ══════════════════ -->
-<div class="modal-overlay" id="modalOverlay">
+<div class="modal-overlay sheet-overlay" id="modalOverlay">
   <div class="modal">
-    <h3 id="modalTitle">Nouvel achat</h3>
+    <div class="grab"></div>
+    <div class="modal-head">
+      <h3 id="modalTitle">Nouvel achat</h3>
+      <button class="sheet-trash" id="modalTrash" onclick="askDeleteFromModal()" title="Supprimer" aria-label="Supprimer"><svg class="ic"><use href="#i-trash"/></svg></button>
+    </div>
     <input type="hidden" id="modalType" />
     <input type="hidden" id="modalEditId" />
+    <div class="modal-body">
     <div class="form-group">
       <label>Montant (€)</label>
       <input type="number" id="fAmount" placeholder="0.00" step="0.01" min="0" />
@@ -768,7 +901,7 @@
     </div>
     <div class="form-group">
       <label>Notes</label>
-      <textarea id="fNotes" placeholder="Commentaire optionnel…" style="min-height:42px"></textarea>
+      <textarea id="fNotes" placeholder="Commentaire optionnel…"></textarea>
     </div>
     <div class="form-group">
       <label>Plateforme</label>
@@ -782,23 +915,28 @@
       </select>
     </div>
     <div class="form-group">
-      <label>Jeu</label>
-      <select id="fGame">
+      <label id="fGameLabel">Jeu</label>
+      <select id="fGame" hidden>
         <option value="Pokémon">Pokémon</option>
         <option value="Yu-Gi-Oh">Yu-Gi-Oh!</option>
         <option value="Mixte">Mixte</option>
         <option value="—">—</option>
       </select>
-    </div>
-    <div class="form-group">
-      <label id="fStatusLabel">Statut</label>
-      <div class="toggle-row">
-        <label class="toggle-switch">
-          <input type="checkbox" id="fStatus" onchange="updateStatusLabel()" />
-          <span class="toggle-slider"></span>
-        </label>
-        <span class="toggle-label-text" id="fStatusText" style="color:var(--text-muted)">⏳ En attente</span>
+      <div class="games" id="fGameTiles" role="radiogroup" aria-labelledby="fGameLabel">
+        <button type="button" class="gt" role="radio" data-g="Pokémon" onclick="pickGame(this.dataset.g)"><svg><use href="#g-poke"/></svg><span>Pokémon</span></button>
+        <button type="button" class="gt" role="radio" data-g="Yu-Gi-Oh" onclick="pickGame(this.dataset.g)"><svg><use href="#g-ygo"/></svg><span>Yu-Gi-Oh!</span></button>
+        <button type="button" class="gt" role="radio" data-g="Mixte" onclick="pickGame(this.dataset.g)"><svg><use href="#g-mixte"/></svg><span>Mixte</span></button>
+        <button type="button" class="gt" role="radio" data-g="—" onclick="pickGame(this.dataset.g)"><svg><use href="#g-none"/></svg><span>—</span></button>
       </div>
+    </div>
+    <div class="form-group" style="margin-bottom:4px">
+      <label id="fStatusLabel">Statut</label>
+      <input type="checkbox" id="fStatus" onchange="updateStatusLabel()" hidden />
+      <div class="st-sw" role="radiogroup" aria-labelledby="fStatusLabel">
+        <button type="button" class="wt" role="radio" id="fStatusWait" onclick="setStatus(false)">⏳ En attente</button>
+        <button type="button" class="ok" role="radio" id="fStatusText" onclick="setStatus(true)">✅ Payé</button>
+      </div>
+    </div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal()">Annuler</button>
@@ -808,12 +946,15 @@
 </div>
 
 <!-- ══════════════════ MODAL PÉRIODE ══════════════════ -->
-<div class="modal-overlay" id="modalPeriod">
+<div class="modal-overlay sheet-overlay" id="modalPeriod">
   <div class="modal">
-    <h3 id="periodModalTitle">Nouvelle période</h3>
+    <div class="grab"></div>
+    <div class="modal-head"><h3 id="periodModalTitle">Nouvelle période</h3></div>
+    <div class="modal-body">
     <div class="form-group">
       <label>Nom de la période</label>
       <input type="text" id="fPeriodName" placeholder="Ex : Japon Nov 2024" />
+    </div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closePeriodModal()">Annuler</button>
@@ -822,10 +963,36 @@
   </div>
 </div>
 
+<!-- ══════════════════ ACTIONS PÉRIODE (⋯) ══════════════════ -->
+<div class="modal-overlay act-overlay" id="periodActions" onclick="if(event.target===this)closePeriodActions()">
+  <div class="act-sheet">
+    <div class="act-h"><span class="ov">Période</span><h3 id="paName"></h3></div>
+    <button class="act" onclick="closePeriodActions();openRenamePeriod()"><span class="ai"><svg class="ic"><use href="#i-edit"/></svg></span><span>Renommer</span></button>
+    <button class="act" onclick="closePeriodActions();openNewPeriod()"><span class="ai"><svg class="ic"><use href="#i-plus"/></svg></span><span>Nouvelle période</span></button>
+    <button class="act red" onclick="closePeriodActions();deletePeriod()"><span class="ai"><svg class="ic"><use href="#i-trash"/></svg></span><span>Supprimer la période<small id="paCount"></small></span></button>
+    <button class="btn btn-secondary act-cancel" onclick="closePeriodActions()">Annuler</button>
+  </div>
+</div>
+
+<!-- ══════════════════ CONFIRMATION SUPPRESSION ══════════════════ -->
+<div class="modal-overlay cdlg-overlay" id="confirmDlg" onclick="if(event.target===this)closeConfirmDialog()">
+  <div class="cdlg" role="alertdialog" aria-modal="true" aria-labelledby="cdlgTitle" aria-describedby="cdlgBody">
+    <div class="cdlg-ic"><svg class="ic"><use href="#i-trash"/></svg></div>
+    <h3 id="cdlgTitle"></h3>
+    <p id="cdlgBody"></p>
+    <div class="cdlg-btns">
+      <button class="btn btn-secondary" id="cdlgCancel" onclick="closeConfirmDialog()">Annuler</button>
+      <button class="btn cdlg-ok" id="cdlgOk" onclick="confirmDialogOk()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════════════ MODAL PARAMÈTRES ══════════════════ -->
-<div class="modal-overlay" id="modalSettings">
+<div class="modal-overlay sheet-overlay" id="modalSettings">
   <div class="modal settings-modal">
-    <h3>⚙️ Paramètres</h3>
+    <div class="grab"></div>
+    <div class="modal-head"><h3>⚙️ Paramètres</h3></div>
+    <div class="modal-body">
 
     <!-- SECTION 1 : FIREBASE SYNC -->
     <div class="settings-section">
@@ -915,6 +1082,7 @@
         <button class="btn btn-danger btn-sm" onclick="resetAll()">🗑 Supprimer toutes les données</button>
       </div>
     </div>
+    </div>
 
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeSettings()">Fermer</button>
@@ -956,7 +1124,8 @@ function fmtK(n) {
   if (Math.abs(v) >= 10000) return (v/1000).toFixed(1).replace('.',',') + 'k €';
   return fmt(v);
 }
-function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function jsArg(s) { return escHtml(JSON.stringify(String(s))); }
 
 // Normalise une transaction individuelle (status + notes)
 function normalizeTransaction(t) {
@@ -1054,7 +1223,9 @@ function undo() {
 
 function updateUndoBtn() {
   const btn = document.getElementById('undoBtn');
-  if (btn) btn.disabled = undoStack.length === 0;
+  if (!btn) return;
+  btn.disabled = undoStack.length === 0;
+  btn.classList.toggle('on', !btn.disabled);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1257,10 +1428,22 @@ function currentPeriod() { return data.periods.find(p => p.id === currentPeriodI
 function renderPeriodSelect() {
   const sel = document.getElementById('periodSelect');
   sel.innerHTML = data.periods.map(p =>
-    `<option value="${p.id}">${escHtml(p.name)}</option>`
+    `<option value="${escHtml(p.id)}">${escHtml(p.name)}</option>`
   ).join('');
   sel.value = currentPeriodId;
+  const p = currentPeriod();
+  document.getElementById('periodName').textContent = p ? p.name : '';
 }
+
+function openPeriodActions() {
+  const p = currentPeriod(); if (!p) return;
+  const n = p.purchases.length + p.sales.length;
+  document.getElementById('paName').textContent = p.name;
+  document.getElementById('paCount').textContent = `${n} transaction${n > 1 ? 's' : ''} · confirmation demandée`;
+  document.getElementById('periodActions').classList.add('open');
+}
+
+function closePeriodActions() { document.getElementById('periodActions').classList.remove('open'); }
 
 function switchPeriod() {
   currentPeriodId = document.getElementById('periodSelect').value;
@@ -1304,21 +1487,73 @@ function savePeriod() {
 function deletePeriod() {
   if (data.periods.length <= 1) { alert('Garde au moins une période.'); return; }
   const p = currentPeriod();
-  if (!confirm(`Supprimer "${p.name}" et toutes ses transactions ?`)) return;
-  pushUndo();
-  data.periods = data.periods.filter(x => x.id !== currentPeriodId);
-  currentPeriodId = data.periods[0].id;
-  save(); renderPeriodSelect(); renderTransactions();
-  notify('Période supprimée');
+  const a = p.purchases.length, v = p.sales.length, n = a + v;
+  const pl = (k, w) => `${k} ${w}${k > 1 ? 's' : ''}`;
+  confirmDialog({
+    title: `Supprimer « ${p.name} » ?`,
+    body: n ? `Cette période contient <b>${pl(n, 'transaction')}</b> (${pl(a, 'achat')}, ${pl(v, 'vente')}).`
+            : 'Cette période ne contient aucune transaction.',
+    onOk: () => {
+      pushUndo();
+      data.periods = data.periods.filter(x => x.id !== currentPeriodId);
+      currentPeriodId = data.periods[0].id;
+      save(); renderPeriodSelect(); renderTransactions();
+      notify('Période supprimée');
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// CONFIRMATION SUPPRESSION
+// ═══════════════════════════════════════════════════════
+let confirmOk = null;
+function confirmDialog({ title, body, onOk }) {
+  document.getElementById('cdlgTitle').textContent = title;
+  document.getElementById('cdlgBody').innerHTML = body;
+  confirmOk = onOk;
+  document.getElementById('confirmDlg').classList.add('open');
+  clearTimeout(openModal.focusT); // a pending sheet focus must not land behind the dialog
+  setTimeout(() => document.getElementById('cdlgCancel').focus(), 30);
+}
+function closeConfirmDialog() {
+  confirmOk = null;
+  const el = document.getElementById('confirmDlg');
+  if (!el.classList.contains('open')) return;
+  el.classList.remove('open');
+  el.classList.add('closing'); // swallows the 2nd tap of a double tap
+  clearTimeout(closeConfirmDialog.t);
+  closeConfirmDialog.t = setTimeout(() => el.classList.remove('closing'), 400);
+}
+function confirmDialogOk() {
+  const fn = confirmOk;
+  closeConfirmDialog();
+  if (fn) fn();
+}
+function isConfirmOpen() { return document.getElementById('confirmDlg').classList.contains('open'); }
+
+function askDeleteTransaction(type, id, periodId, after) {
+  const p = periodId ? data.periods.find(x => x.id === periodId) : currentPeriod();
+  const t = p && (type === 'achat' ? p.purchases : p.sales).find(x => x.id === id);
+  if (!t) return;
+  confirmDialog({
+    title: type === 'achat' ? 'Supprimer cet achat ?' : 'Supprimer cette vente ?',
+    body: `<span class="amt num">${fmt(t.amount)}</span><span class="ds">${escHtml(t.desc) || '—'}</span>`,
+    onOk: () => { if (after) after(); deleteTransaction(type, id, periodId); }
+  });
+}
+function askDeleteFromModal() {
+  const id = document.getElementById('modalEditId').value;
+  if (id) askDeleteTransaction(document.getElementById('modalType').value, id, currentPeriodId, closeModal);
 }
 
 // ═══════════════════════════════════════════════════════
 // TRANSACTIONS — RENDU
 // ═══════════════════════════════════════════════════════
+const GAME_META = { 'Pokémon':['poke','Pokémon'], 'Yu-Gi-Oh':['ygo','Yu-Gi-Oh!'], 'Mixte':['mixte','Mixte'], '—':['none','—'] };
+function gameKey(g) { return (GAME_META[g] || ['none'])[0]; }
 function gameTag(g) {
-  const m = { 'Pokémon':['tag-poke','Pokémon'], 'Yu-Gi-Oh':['tag-ygo','Yu-Gi-Oh!'], 'Mixte':['tag-mixte','Mixte'], '—':['tag-none','—'] };
-  const [cls,label] = m[g]||['tag-none',g];
-  return `<span class="tag ${cls}">${label}</span>`;
+  const [k,label] = GAME_META[g] || ['none', escHtml(g)];
+  return `<span class="tag tag-${k}"><svg><use href="#g-${k}"/></svg>${label}</span>`;
 }
 
 // ── MOBILE SUB-TABS ──
@@ -1344,58 +1579,32 @@ function renderMobileCards(p) {
   if (countAEl) countAEl.textContent = p.purchases.length;
   if (countVEl) countVEl.textContent = p.sales.length;
 
+  const row = (t, type) => {
+    const done = t.status === true || t.status === 'true';
+    const k = gameKey(t.game);
+    return `<div class="tx-row" onclick="editTransaction('${type}',${jsArg(t.id)})">
+      <div class="gic ${k}"><svg><use href="#g-${k}"/></svg></div>
+      <div class="tx-rm">
+        <div class="tx-rdesc">${escHtml(t.desc)||'—'}</div>
+        <div class="tx-rmeta"><span>${escHtml(t.platform)}</span>${type==='achat' && t.category?`<span>· ${escHtml(t.category)}</span>`:''}${t.notes?`<svg class="ic"><use href="#i-note"/></svg>`:''}</div>
+      </div>
+      <div class="tx-re">
+        <span class="tx-ramt num ${type==='achat'?'neg':'pos'}">${fmt(t.amount)}</span>
+        <button class="st-pill ${done?'done':'wait'}" onclick="event.stopPropagation();toggleStatus('${type}',${jsArg(t.id)})">${done?(type==='achat'?'Reçu':'Payé'):'En attente'}</button>
+      </div>
+    </div>`;
+  };
+  const empty = (title, hint) => `<div class="tx-empty"><div class="tx-empty-cards"><svg class="c1"><use href="#g-back"/></svg><svg class="c2"><use href="#g-back"/></svg></div><b>${title}</b><p>${hint}</p></div>`;
+
   const achatsRev = [...p.purchases].reverse();
   cardA.innerHTML = achatsRev.length === 0
-    ? `<div class="empty-state" style="padding:24px 0">Aucun achat pour cette période</div>`
-    : achatsRev.map(a => {
-        const done = a.status === true || a.status === 'true';
-        return `<div class="tx-card">
-          <div class="tx-bar achat"></div>
-          <div class="tx-main">
-            <div class="tx-row1">
-              <span class="tx-amount-m achat">${fmt(a.amount)}</span>
-              <button class="status-btn ${done?'done':'pending'}" onclick="toggleStatus('achat','${a.id}')">${done?'✅ Reçu':'⏳ En attente'}</button>
-            </div>
-            <div class="tx-desc-m">${escHtml(a.desc)||'—'}</div>
-            <div class="tx-meta-m">
-              ${gameTag(a.game)}
-              <span class="tx-platform-m">· ${escHtml(a.platform)}</span>
-              ${a.category?`<span class="tx-platform-m">· ${escHtml(a.category)}</span>`:''}
-              ${a.notes?`<span class="tx-platform-m" title="${escHtml(a.notes)}">📝</span>`:''}
-            </div>
-          </div>
-          <div class="tx-actions-m">
-            <button class="tx-btn-m" onclick="editTransaction('achat','${a.id}')">✏️</button>
-            <button class="tx-btn-m del" onclick="deleteTransaction('achat','${a.id}')">✕</button>
-          </div>
-        </div>`;
-      }).join('');
+    ? empty('Aucun achat pour cette période', 'Touche + pour ajouter un achat')
+    : `<div class="tx-list">${achatsRev.map(a => row(a, 'achat')).join('')}</div>`;
 
   const ventesRev = [...p.sales].reverse();
   cardV.innerHTML = ventesRev.length === 0
-    ? `<div class="empty-state" style="padding:24px 0">Aucune vente pour cette période</div>`
-    : ventesRev.map(v => {
-        const done = v.status === true || v.status === 'true';
-        return `<div class="tx-card">
-          <div class="tx-bar vente"></div>
-          <div class="tx-main">
-            <div class="tx-row1">
-              <span class="tx-amount-m vente">${fmt(v.amount)}</span>
-              <button class="status-btn ${done?'done':'pending'}" onclick="toggleStatus('vente','${v.id}')">${done?'✅ Payé':'⏳ En attente'}</button>
-            </div>
-            <div class="tx-desc-m">${escHtml(v.desc)||'—'}</div>
-            <div class="tx-meta-m">
-              ${gameTag(v.game)}
-              <span class="tx-platform-m">· ${escHtml(v.platform)}</span>
-              ${v.notes?`<span class="tx-platform-m" title="${escHtml(v.notes)}">📝</span>`:''}
-            </div>
-          </div>
-          <div class="tx-actions-m">
-            <button class="tx-btn-m" onclick="editTransaction('vente','${v.id}')">✏️</button>
-            <button class="tx-btn-m del" onclick="deleteTransaction('vente','${v.id}')">✕</button>
-          </div>
-        </div>`;
-      }).join('');
+    ? empty('Aucune vente pour cette période', 'Touche + pour ajouter une vente')
+    : `<div class="tx-list">${ventesRev.map(v => row(v, 'vente')).join('')}</div>`;
 }
 
 function renderTransactions() {
@@ -1410,7 +1619,7 @@ function renderTransactions() {
   document.getElementById('totalVentes').textContent = fmt(totalV);
   const rEl = document.getElementById('totalResultat');
   rEl.textContent = (res>=0?'+':'') + fmt(res);
-  rEl.className = 'amount ' + (res>=0?'pos':'neg');
+  rEl.className = 'hero-big num ' + (res>=0?'pos':'neg');
 
   // Afficher du plus récent au plus ancien (reverse de l'ordre de stockage)
   const bodyA = document.getElementById('bodyAchats');
@@ -1421,15 +1630,15 @@ function renderTransactions() {
         const done = a.status === true || a.status === 'true';
         return `<tr>
           <td class="amount-cell achat">${fmt(a.amount)}</td>
-          <td>${escHtml(a.desc)}</td>
+          <td><span class="desc-clamp" title="${escHtml(a.desc)}">${escHtml(a.desc)}</span></td>
           <td>${escHtml(a.platform)}</td>
           <td>${escHtml(a.category)}</td>
           <td>${gameTag(a.game)}</td>
-          <td><button class="status-btn ${done?'done':'pending'}" onclick="toggleStatus('achat','${a.id}')">${done?'✅ Reçu':'⏳ En attente'}</button></td>
+          <td><button class="status-btn ${done?'done':'pending'}" onclick="toggleStatus('achat',${jsArg(a.id)})">${done?'✅ Reçu':'⏳ En attente'}</button></td>
           <td class="notes-cell" title="${escHtml(a.notes)}">${escHtml(a.notes)}</td>
           <td style="white-space:nowrap">
-            <button class="btn btn-secondary btn-sm" onclick="editTransaction('achat','${a.id}')">✏️</button>
-            <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteTransaction('achat','${a.id}')">✕</button>
+            <button class="btn btn-secondary btn-sm" onclick="editTransaction('achat',${jsArg(a.id)})">✏️</button>
+            <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="askDeleteTransaction('achat',${jsArg(a.id)})">✕</button>
           </td>
         </tr>`;
       }).join('');
@@ -1442,14 +1651,14 @@ function renderTransactions() {
         const done = v.status === true || v.status === 'true';
         return `<tr>
           <td class="amount-cell vente">${fmt(v.amount)}</td>
-          <td>${escHtml(v.desc)}</td>
+          <td><span class="desc-clamp" title="${escHtml(v.desc)}">${escHtml(v.desc)}</span></td>
           <td>${escHtml(v.platform)}</td>
           <td>${gameTag(v.game)}</td>
-          <td><button class="status-btn ${done?'done':'pending'}" onclick="toggleStatus('vente','${v.id}')">${done?'✅ Payé':'⏳ En attente'}</button></td>
+          <td><button class="status-btn ${done?'done':'pending'}" onclick="toggleStatus('vente',${jsArg(v.id)})">${done?'✅ Payé':'⏳ En attente'}</button></td>
           <td class="notes-cell" title="${escHtml(v.notes)}">${escHtml(v.notes)}</td>
           <td style="white-space:nowrap">
-            <button class="btn btn-secondary btn-sm" onclick="editTransaction('vente','${v.id}')">✏️</button>
-            <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteTransaction('vente','${v.id}')">✕</button>
+            <button class="btn btn-secondary btn-sm" onclick="editTransaction('vente',${jsArg(v.id)})">✏️</button>
+            <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="askDeleteTransaction('vente',${jsArg(v.id)})">✕</button>
           </td>
         </tr>`;
       }).join('');
@@ -1488,14 +1697,31 @@ function deleteTransaction(type, id, periodId) {
 function updateStatusLabel() {
   const type = document.getElementById('modalType').value;
   const checked = document.getElementById('fStatus').checked;
-  const textEl = document.getElementById('fStatusText');
-  if (checked) {
-    textEl.textContent = type === 'achat' ? '✅ Reçu' : '✅ Payé';
-    textEl.style.color = 'var(--green)';
-  } else {
-    textEl.textContent = '⏳ En attente';
-    textEl.style.color = 'var(--text-muted)';
-  }
+  const okEl = document.getElementById('fStatusText');
+  const waitEl = document.getElementById('fStatusWait');
+  okEl.textContent = type === 'achat' ? '✅ Reçu' : '✅ Payé';
+  okEl.classList.toggle('on', checked);
+  waitEl.classList.toggle('on', !checked);
+  okEl.setAttribute('aria-checked', checked);
+  waitEl.setAttribute('aria-checked', !checked);
+}
+
+function setStatus(val) {
+  document.getElementById('fStatus').checked = val;
+  updateStatusLabel();
+}
+
+function syncGameTiles() {
+  const v = document.getElementById('fGame').value;
+  document.querySelectorAll('#fGameTiles .gt').forEach(b => {
+    b.classList.toggle('on', b.dataset.g === v);
+    b.setAttribute('aria-checked', b.dataset.g === v);
+  });
+}
+
+function pickGame(g) {
+  document.getElementById('fGame').value = g;
+  syncGameTiles();
 }
 
 function openModal(type, prefill=null) {
@@ -1504,6 +1730,7 @@ function openModal(type, prefill=null) {
   document.getElementById('modalTitle').textContent = prefill
     ? (type==='achat'?'Modifier l\'achat':'Modifier la vente')
     : (type==='achat'?'Nouvel achat':'Nouvelle vente');
+  document.getElementById('modalTrash').classList.toggle('on', !!prefill);
 
   const plats = type==='achat' ? PLATFORMS_ACHAT : PLATFORMS_VENTE;
   document.getElementById('fPlatform').innerHTML = plats.map(p=>`<option>${p}</option>`).join('');
@@ -1514,6 +1741,7 @@ function openModal(type, prefill=null) {
   document.getElementById('fNotes').value    = prefill ? (prefill.notes || '') : '';
   document.getElementById('fPlatform').value = prefill ? prefill.platform : plats[0];
   document.getElementById('fGame').value     = prefill ? prefill.game     : 'Pokémon';
+  syncGameTiles();
   if (type==='achat') document.getElementById('fCategory').value = prefill ? prefill.category : 'Cartes';
 
   // Status : existing items = true (done), new items = false (pending)
@@ -1522,7 +1750,7 @@ function openModal(type, prefill=null) {
   updateStatusLabel();
 
   document.getElementById('modalOverlay').classList.add('open');
-  setTimeout(() => document.getElementById('fAmount').focus(), 80);
+  openModal.focusT = setTimeout(() => document.getElementById('fAmount').focus(), 80);
 }
 
 function editTransaction(type, id) {
@@ -1730,32 +1958,32 @@ function renderPending() {
   const solde = pendingV.reduce((s,x)=>s+(+x.amount),0) - pendingA.reduce((s,x)=>s+(+x.amount),0);
   const soldeEl = document.getElementById('pendingSolde');
   soldeEl.textContent = fmt(solde);
-  soldeEl.className = 'amount ' + (solde >= 0 ? 'pos' : 'neg');
+  soldeEl.className = 'hero-big num ' + (solde >= 0 ? 'pos' : 'neg');
 
   // ── Desktop tables ──
   const rowA = item => `<tr>
     <td style="font-size:11px;color:var(--text-muted);white-space:nowrap">${escHtml(item.periodName)}</td>
     <td class="amount-cell achat">${fmt(item.amount)}</td>
-    <td>${escHtml(item.desc)||'—'}</td>
+    <td><span class="desc-clamp" title="${escHtml(item.desc)}">${escHtml(item.desc)||'—'}</span></td>
     <td>${escHtml(item.platform)}</td>
     <td>${gameTag(item.game)}</td>
-    <td><button class="status-btn pending" onclick="toggleStatus('achat','${item.id}','${item.periodId}')">⏳ En attente</button></td>
+    <td><button class="status-btn pending" onclick="toggleStatus('achat',${jsArg(item.id)},${jsArg(item.periodId)})">⏳ En attente</button></td>
     <td style="white-space:nowrap;display:flex;gap:4px">
-      <button class="btn btn-secondary btn-sm" onclick="editPendingTransaction('achat','${item.id}','${item.periodId}')">✏️</button>
-      <button class="btn btn-danger btn-sm" onclick="deleteTransaction('achat','${item.id}','${item.periodId}')">✕</button>
+      <button class="btn btn-secondary btn-sm" onclick="editPendingTransaction('achat',${jsArg(item.id)},${jsArg(item.periodId)})">✏️</button>
+      <button class="btn btn-danger btn-sm" onclick="askDeleteTransaction('achat',${jsArg(item.id)},${jsArg(item.periodId)})">✕</button>
     </td>
   </tr>`;
 
   const rowV = item => `<tr>
     <td style="font-size:11px;color:var(--text-muted);white-space:nowrap">${escHtml(item.periodName)}</td>
     <td class="amount-cell vente">${fmt(item.amount)}</td>
-    <td>${escHtml(item.desc)||'—'}</td>
+    <td><span class="desc-clamp" title="${escHtml(item.desc)}">${escHtml(item.desc)||'—'}</span></td>
     <td>${escHtml(item.platform)}</td>
     <td>${gameTag(item.game)}</td>
-    <td><button class="status-btn pending" onclick="toggleStatus('vente','${item.id}','${item.periodId}')">⏳ En attente</button></td>
+    <td><button class="status-btn pending" onclick="toggleStatus('vente',${jsArg(item.id)},${jsArg(item.periodId)})">⏳ En attente</button></td>
     <td style="white-space:nowrap;display:flex;gap:4px">
-      <button class="btn btn-secondary btn-sm" onclick="editPendingTransaction('vente','${item.id}','${item.periodId}')">✏️</button>
-      <button class="btn btn-danger btn-sm" onclick="deleteTransaction('vente','${item.id}','${item.periodId}')">✕</button>
+      <button class="btn btn-secondary btn-sm" onclick="editPendingTransaction('vente',${jsArg(item.id)},${jsArg(item.periodId)})">✏️</button>
+      <button class="btn btn-danger btn-sm" onclick="askDeleteTransaction('vente',${jsArg(item.id)},${jsArg(item.periodId)})">✕</button>
     </td>
   </tr>`;
 
@@ -1773,53 +2001,29 @@ function renderPending() {
   if (pmCountA) pmCountA.textContent = pendingA.length;
   if (pmCountV) pmCountV.textContent = pendingV.length;
 
-  const cardA = item => `<div class="tx-card">
-    <div class="tx-bar achat"></div>
-    <div class="tx-main">
-      <div class="tx-row1">
-        <span class="tx-amount-m achat">${fmt(item.amount)}</span>
-        <button class="status-btn pending" onclick="toggleStatus('achat','${item.id}','${item.periodId}')">⏳ En attente</button>
+  const card = (item, type) => {
+    const k = gameKey(item.game);
+    return `<div class="tx-row" onclick="editPendingTransaction('${type}',${jsArg(item.id)},${jsArg(item.periodId)})">
+      <div class="gic ${k}"><svg><use href="#g-${k}"/></svg></div>
+      <div class="tx-rm">
+        <div class="tx-rdesc">${escHtml(item.desc)||'—'}</div>
+        <div class="tx-rmeta"><span class="per">${escHtml(item.periodName)}</span><span>· ${escHtml(item.platform)}</span>${type==='achat' && item.category?`<span>· ${escHtml(item.category)}</span>`:''}${item.notes?`<svg class="ic"><use href="#i-note"/></svg>`:''}</div>
       </div>
-      <div class="tx-desc-m">${escHtml(item.desc)||'—'}</div>
-      <div class="tx-meta-m">
-        ${gameTag(item.game)}
-        <span class="tx-platform-m">· ${escHtml(item.platform)}</span>
-        <span class="tx-platform-m" style="color:var(--accent-light)">· ${escHtml(item.periodName)}</span>
+      <div class="tx-re">
+        <span class="tx-ramt num ${type==='achat'?'neg':'pos'}">${fmt(item.amount)}</span>
+        <button class="st-pill wait" onclick="event.stopPropagation();toggleStatus('${type}',${jsArg(item.id)},${jsArg(item.periodId)})">En attente</button>
       </div>
-    </div>
-    <div class="tx-actions-m">
-      <button class="tx-btn-m" onclick="editPendingTransaction('achat','${item.id}','${item.periodId}')">✏️</button>
-      <button class="tx-btn-m del" onclick="deleteTransaction('achat','${item.id}','${item.periodId}')">✕</button>
-    </div>
-  </div>`;
-
-  const cardV = item => `<div class="tx-card">
-    <div class="tx-bar vente"></div>
-    <div class="tx-main">
-      <div class="tx-row1">
-        <span class="tx-amount-m vente">${fmt(item.amount)}</span>
-        <button class="status-btn pending" onclick="toggleStatus('vente','${item.id}','${item.periodId}')">⏳ En attente</button>
-      </div>
-      <div class="tx-desc-m">${escHtml(item.desc)||'—'}</div>
-      <div class="tx-meta-m">
-        ${gameTag(item.game)}
-        <span class="tx-platform-m">· ${escHtml(item.platform)}</span>
-        <span class="tx-platform-m" style="color:var(--accent-light)">· ${escHtml(item.periodName)}</span>
-      </div>
-    </div>
-    <div class="tx-actions-m">
-      <button class="tx-btn-m" onclick="editPendingTransaction('vente','${item.id}','${item.periodId}')">✏️</button>
-      <button class="tx-btn-m del" onclick="deleteTransaction('vente','${item.id}','${item.periodId}')">✕</button>
-    </div>
-  </div>`;
+    </div>`;
+  };
+  const empty = title => `<div class="tx-empty"><div class="tx-empty-cards"><svg class="c1"><use href="#g-back"/></svg><svg class="c2"><use href="#g-back"/></svg></div><b>${title}</b></div>`;
 
   document.getElementById('pendingCardAchats').innerHTML = pendingA.length
-    ? pendingA.map(cardA).join('')
-    : `<div class="empty-state" style="padding:24px 0">Aucun achat en attente 🎉</div>`;
+    ? `<div class="tx-list">${pendingA.map(x => card(x, 'achat')).join('')}</div>`
+    : empty('Aucun achat en attente 🎉');
 
   document.getElementById('pendingCardVentes').innerHTML = pendingV.length
-    ? pendingV.map(cardV).join('')
-    : `<div class="empty-state" style="padding:24px 0">Aucune vente en attente 🎉</div>`;
+    ? `<div class="tx-list">${pendingV.map(x => card(x, 'vente')).join('')}</div>`
+    : empty('Aucune vente en attente 🎉');
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1835,7 +2039,7 @@ function renderDashboard() {
   const dashSel = document.getElementById('dashPeriodSelect');
   const prevVal = dashSel.value;
   dashSel.innerHTML = '<option value="all">Toutes les périodes</option>' +
-    data.periods.map(p => `<option value="${p.id}">${escHtml(p.name)}</option>`).join('');
+    data.periods.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)}</option>`).join('');
   // Restaurer la sélection si la période existe encore
   if (dashPeriodId && [...dashSel.options].some(o => o.value === dashPeriodId)) {
     dashSel.value = dashPeriodId;
@@ -1843,6 +2047,7 @@ function renderDashboard() {
     dashPeriodId = 'all';
     dashSel.value = 'all';
   }
+  document.getElementById('dashPeriodName').textContent = dashSel.options[dashSel.selectedIndex]?.text || '';
 
   // Filtrer les données selon la sélection
   const filteredPeriods = dashPeriodId === 'all'
@@ -1868,19 +2073,22 @@ function renderDashboard() {
   document.getElementById('dash-resultat-sub').textContent = res>=0 ? '✅ Bénéfice' : '⚠️ Perte';
 
   // Tableau récap : toujours toutes les périodes (vue globale)
-  document.getElementById('dash-periods-body').innerHTML = data.periods.map(p => {
+  const recap = data.periods.map(p => {
     const a = p.purchases.reduce((s,x)=>s+(+x.amount),0);
     const v = p.sales.reduce((s,x)=>s+(+x.amount),0);
-    const r = v - a;
-    const isSelected = p.id === dashPeriodId;
-    return `<tr style="${isSelected ? 'background:rgba(124,92,252,.08)' : ''}">
+    return { p, a, v, r: v - a, n: p.purchases.length + p.sales.length, sel: p.id === dashPeriodId };
+  });
+  document.getElementById('dash-periods-body').innerHTML = recap.map(({p,a,v,r,n,sel}) => `<tr class="${sel?'sel':''}">
       <td><strong>${escHtml(p.name)}</strong></td>
-      <td style="color:var(--red)">${fmt(a)}</td>
-      <td style="color:var(--green)">${fmt(v)}</td>
-      <td style="color:${r>=0?'var(--green)':'var(--red)'};font-weight:700">${r>=0?'+':''}${fmt(r)}</td>
-      <td style="color:var(--text-muted)">${p.purchases.length+p.sales.length}</td>
-    </tr>`;
-  }).join('');
+      <td class="num" style="color:var(--red)">${fmt(a)}</td>
+      <td class="num" style="color:var(--green)">${fmt(v)}</td>
+      <td class="num" style="color:${r>=0?'var(--green)':'var(--red)'};font-weight:800">${r>=0?'+':''}${fmt(r)}</td>
+      <td style="color:var(--text-muted)">${n}</td>
+    </tr>`).join('');
+  document.getElementById('dash-periods-list').innerHTML = recap.map(({p,a,v,r,n,sel}) => `<div class="rr${sel?' sel':''}">
+      <div><div class="n">${escHtml(p.name)}</div><div class="d">Achats <span class="num">${fmt(a)}</span> · Ventes <span class="num">${fmt(v)}</span><br>${n} transactions</div></div>
+      <div class="num ${r>=0?'pos':'neg'}">${r>=0?'+':''}${fmt(r)}</div>
+    </div>`).join('');
 
   renderCharts(filteredPeriods);
 }
@@ -1888,8 +2096,30 @@ function renderDashboard() {
 // ═══════════════════════════════════════════════════════
 // CHARTS
 // ═══════════════════════════════════════════════════════
-Chart.defaults.color = '#8a87a0';
-Chart.defaults.borderColor = '#2e2e40';
+Chart.defaults.color = '#B9AFD0';
+Chart.defaults.borderColor = 'rgba(255,255,255,.06)';
+Chart.defaults.font.family = 'system-ui,-apple-system,"Roboto","Segoe UI",sans-serif';
+Chart.defaults.font.size = 12;
+Object.assign(Chart.defaults.plugins.tooltip, {
+  backgroundColor: '#281F36', borderColor: '#43375C', borderWidth: 1, cornerRadius: 12,
+  titleColor: '#F3EFFA', bodyColor: '#F3EFFA', padding: 10
+});
+const GAME_COLORS = { 'Pokémon':'#FFD23F', 'Yu-Gi-Oh':'#B98CFF', 'Mixte':'#FF6FB5', '—':'#8F86A8' };
+const PLATFORM_COLORS = ['#8B4DFF','#FF4FA3','#FF8A3D','#FFD23F','#38D6C9','#6E8BFF','#C9A7FF','#8F86A8','#B6E34A','#3FA9F5','#C2703D'];
+const DOUGHNUT_OPTS = { responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{display:false} } };
+
+// Légende HTML d'un doughnut : icône du jeu (ou pastille), nom, %, montant
+function renderDonutLegend(id, labels, values, colors, games) {
+  const sum = values.reduce((s,x)=>s+x,0);
+  document.getElementById(id+'Total').innerHTML = labels.length ? `<span><small>Total</small>${fmtK(sum)}</span>` : '';
+  document.getElementById(id+'Legend').innerHTML = labels.length
+    ? labels.map((l,i) => {
+        const mark = games ? `<svg><use href="#g-${gameKey(l)}"/></svg>` : `<i style="background:${colors[i]}"></i>`;
+        const name = games && GAME_META[l] ? GAME_META[l][1] : escHtml(l);
+        return `<div class="lg">${mark}<span>${name}<span class="pc">${Math.round(values[i]/sum*100)} %</span></span><span class="a num">${fmtK(values[i])}</span></div>`;
+      }).join('')
+    : '<div class="leg-empty">—</div>';
+}
 
 function destroyChart(id) { if(chartInstances[id]){chartInstances[id].destroy();delete chartInstances[id];} }
 
@@ -1916,26 +2146,30 @@ function renderCharts(filteredPeriods) {
   const barColors = chartPeriods.map((p, i) => {
     const val = vals[i];
     const selected = p.id === dashPeriodId;
-    if (selected) return val>=0 ? 'rgba(46,204,113,.9)' : 'rgba(231,76,60,.9)';
-    return val>=0 ? 'rgba(46,204,113,.5)' : 'rgba(231,76,60,.5)';
+    if (selected) return val>=0 ? '#2FE58A' : '#FF5C6C';
+    return val>=0 ? 'rgba(47,229,138,.55)' : 'rgba(255,92,108,.55)';
   });
+  document.getElementById('chartPeriodsBox').style.height = (chartPeriods.length*26+40) + 'px';
   chartInstances['chartPeriods'] = new Chart(document.getElementById('chartPeriods'), {
     type:'bar',
+    plugins:[{ id:'zeroLine', beforeDatasetsDraw(ch){ const x=ch.scales.x, A=ch.chartArea; if(!x||x.min>0||x.max<0) return; const px=x.getPixelForValue(0), c=ch.ctx; c.save(); c.strokeStyle='#CDBDF2'; c.lineWidth=2; c.beginPath(); c.moveTo(px,A.top); c.lineTo(px,A.bottom); c.stroke(); c.restore(); } }],
     data:{ labels, datasets:[{
       data: vals,
       backgroundColor: barColors,
-      borderColor: chartPeriods.map((p,i) => vals[i]>=0?'#2ecc71':'#e74c3c'),
-      borderWidth:1, borderRadius:6
+      borderColor: chartPeriods.map((p,i) => vals[i]>=0?'#2FE58A':'#FF5C6C'),
+      borderWidth:1, borderRadius:4, borderSkipped:false, barPercentage:.8, categoryPercentage:.85
     }]},
     options:{
-      responsive:true,
+      indexAxis:'y',
+      responsive:true, maintainAspectRatio:false,
       plugins:{
         legend:{display:false},
         tooltip: { callbacks: { label: ctx => ' ' + fmt(ctx.raw) } }
       },
       scales:{
-        y:{ticks:{ callback: v => fmtK(v) }},
-        x:{grid:{display:false}}
+        x:{ ticks:{ callback: v => fmtK(v), maxRotation:0, stepSize:10000 },
+            grid:{ color:'rgba(255,255,255,.06)' } },
+        y:{ ticks:{ autoSkip:false, maxRotation:0, minRotation:0 }, grid:{display:false} }
       }
     }
   });
@@ -1946,16 +2180,13 @@ function renderCharts(filteredPeriods) {
   periods.forEach(p=>p.sales.forEach(s=>{ platMap[s.platform]=(platMap[s.platform]||0)+(+s.amount); }));
   const pL = Object.keys(platMap).sort((a,b)=>platMap[b]-platMap[a]);
   const pV = pL.map(k=>platMap[k]);
+  const pColors = pL.map((k,i) => PLATFORM_COLORS[i % PLATFORM_COLORS.length]);
   chartInstances['chartPlatforms'] = new Chart(document.getElementById('chartPlatforms'), {
     type:'doughnut',
-    data:{ labels:pL, datasets:[{ data:pV, backgroundColor:['#7c5cfc','#2ecc71','#f0c040','#e74c3c','#3498db','#e67e22','#9b59b6','#1abc9c','#e91e63','#00bcd4','#ff5722'], borderWidth:0 }] },
-    options:{ responsive:true, plugins:{
-      legend:{position:'right',labels:{boxWidth:10,padding:6}},
-      tooltip: tooltipFmt
-    }}
+    data:{ labels:pL, datasets:[{ data:pV, backgroundColor:pColors, borderWidth:2, borderColor:'#16111F' }] },
+    options:{ ...DOUGHNUT_OPTS, plugins:{ ...DOUGHNUT_OPTS.plugins, tooltip: tooltipFmt } }
   });
-
-  const COLORS_GAME = ['#f0c040','#7c5cfc','#2ecc71','#8a87a0'];
+  renderDonutLegend('chartPlatforms', pL, pV, pColors, false);
 
   // ── Achats par jeu (doughnut) ──
   destroyChart('chartGameAchats');
@@ -1964,12 +2195,10 @@ function renderCharts(filteredPeriods) {
   const gaL=Object.keys(gaMap).filter(k=>gaMap[k]>0);
   chartInstances['chartGameAchats'] = new Chart(document.getElementById('chartGameAchats'), {
     type:'doughnut',
-    data:{ labels:gaL, datasets:[{ data:gaL.map(k=>gaMap[k]), backgroundColor:COLORS_GAME, borderWidth:0 }] },
-    options:{ responsive:true, plugins:{
-      legend:{position:'right',labels:{boxWidth:10,padding:6}},
-      tooltip: tooltipFmt
-    }}
+    data:{ labels:gaL, datasets:[{ data:gaL.map(k=>gaMap[k]), backgroundColor:gaL.map(k => GAME_COLORS[k] || '#8F86A8'), borderWidth:2, borderColor:'#16111F' }] },
+    options:{ ...DOUGHNUT_OPTS, plugins:{ ...DOUGHNUT_OPTS.plugins, tooltip: tooltipFmt } }
   });
+  renderDonutLegend('chartGameAchats', gaL, gaL.map(k=>gaMap[k]), null, true);
 
   // ── Ventes par jeu (doughnut) ──
   destroyChart('chartGameVentes');
@@ -1978,12 +2207,10 @@ function renderCharts(filteredPeriods) {
   const gvL=Object.keys(gvMap).filter(k=>gvMap[k]>0);
   chartInstances['chartGameVentes'] = new Chart(document.getElementById('chartGameVentes'), {
     type:'doughnut',
-    data:{ labels:gvL, datasets:[{ data:gvL.map(k=>gvMap[k]), backgroundColor:COLORS_GAME, borderWidth:0 }] },
-    options:{ responsive:true, plugins:{
-      legend:{position:'right',labels:{boxWidth:10,padding:6}},
-      tooltip: tooltipFmt
-    }}
+    data:{ labels:gvL, datasets:[{ data:gvL.map(k=>gvMap[k]), backgroundColor:gvL.map(k => GAME_COLORS[k] || '#8F86A8'), borderWidth:2, borderColor:'#16111F' }] },
+    options:{ ...DOUGHNUT_OPTS, plugins:{ ...DOUGHNUT_OPTS.plugins, tooltip: tooltipFmt } }
   });
+  renderDonutLegend('chartGameVentes', gvL, gvL.map(k=>gvMap[k]), null, true);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -2003,9 +2230,11 @@ function renderCharts(filteredPeriods) {
 // CLAVIER
 // ═══════════════════════════════════════════════════════
 document.addEventListener('keydown', e => {
+  if (isConfirmOpen()) { if (e.key==='Escape') closeConfirmDialog(); return; }
   if (e.key==='Escape') { closeModal(); closePeriodModal(); closeSettings(); clearSearch(); }
   if (e.key==='Enter') {
-    if (document.getElementById('modalOverlay').classList.contains('open') && document.activeElement.tagName!=='TEXTAREA') saveTransaction();
+    const tag = document.activeElement.tagName;
+    if (document.getElementById('modalOverlay').classList.contains('open') && tag!=='TEXTAREA' && tag!=='BUTTON') saveTransaction();
     if (document.getElementById('modalPeriod').classList.contains('open')) savePeriod();
   }
   // Ctrl+Z / Cmd+Z : annuler
@@ -2066,6 +2295,8 @@ function fabAdd(type) {
 // ═══════════════════════════════════════════════════════
 // SERVICE WORKER (mode offline)
 // ═══════════════════════════════════════════════════════
+// Première installation : aucun SW ne contrôlait la page → pas de bannière
+const hadController = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').then(reg => {
@@ -2093,8 +2324,9 @@ if ('serviceWorker' in navigator) {
 }
 
 function showUpdateBanner() {
+  if (!hadController) return;
   const b = document.getElementById('updateBanner');
-  if (b) b.style.display = 'flex';
+  if (b) b.classList.add('show');
 }
 
 function checkForUpdates() {
@@ -2131,6 +2363,7 @@ function onSearchInput() {
   if (searchQuery.length > 0) {
     showSearchMode();
   } else {
+    document.getElementById('searchCount').textContent = '';
     hideSearchMode();
   }
 }
@@ -2146,7 +2379,7 @@ function clearSearch() {
 
 function showSearchMode() {
   document.querySelector('.period-bar').style.display = 'none';
-  document.querySelector('#tab-transactions .summary').style.display = 'none';
+  document.querySelector('#tab-transactions .tx-hero').style.display = 'none';
   document.querySelector('.columns').style.display = 'none';
   document.getElementById('mobileView').style.display = 'none';
   document.getElementById('searchResults').style.display = 'block';
@@ -2155,7 +2388,7 @@ function showSearchMode() {
 
 function hideSearchMode() {
   document.querySelector('.period-bar').style.display = '';
-  document.querySelector('#tab-transactions .summary').style.display = '';
+  document.querySelector('#tab-transactions .tx-hero').style.display = '';
   document.querySelector('.columns').style.display = '';
   document.getElementById('mobileView').style.display = '';
   document.getElementById('searchResults').style.display = 'none';
